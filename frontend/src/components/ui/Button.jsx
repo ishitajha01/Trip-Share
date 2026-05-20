@@ -1,15 +1,84 @@
 import React from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
+import { colors } from "../../theme/colors";
+import { radius } from "../../theme/radius";
+import { spacing } from "../../theme/spacing";
+import { typography } from "../../theme/typography";
 
-export default function Button({ title = "Button", onPress }) {
+/**
+ * Reusable mobile button.
+ * @param {string} title - Button label
+ * @param {'primary' | 'secondary'} variant - Visual style
+ * @param {boolean} disabled - Disables press and dims appearance
+ * @param {function} onPress - Press handler
+ */
+export default function Button({
+  title = "Button",
+  variant = "primary",
+  disabled = false,
+  onPress,
+}) {
+  const isPrimary = variant === "primary";
+
   return (
-    <Pressable style={styles.button} onPress={onPress}>
-      <Text style={styles.text}>{title}</Text>
+    <Pressable
+      style={({ pressed }) => [
+        styles.base,
+        isPrimary ? styles.primary : styles.secondary,
+        disabled && styles.disabled,
+        pressed && !disabled && styles.pressed,
+      ]}
+      onPress={onPress}
+      disabled={disabled}
+    >
+      <Text
+        style={[
+          styles.text,
+          isPrimary ? styles.textPrimary : styles.textSecondary,
+          disabled && styles.textDisabled,
+        ]}
+      >
+        {title}
+      </Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { padding: 12, backgroundColor: "#ddd", borderRadius: 6 },
-  text: { textAlign: "center" },
+  base: {
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.lg,
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 48,
+  },
+  primary: {
+    backgroundColor: colors.primary,
+  },
+  secondary: {
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  disabled: {
+    backgroundColor: colors.disabled,
+    borderColor: colors.disabled,
+  },
+  pressed: {
+    opacity: 0.85,
+  },
+  text: {
+    fontSize: typography.sizes.md,
+    fontWeight: typography.weights.semibold,
+  },
+  textPrimary: {
+    color: colors.textInverse,
+  },
+  textSecondary: {
+    color: colors.textPrimary,
+  },
+  textDisabled: {
+    color: colors.disabledText,
+  },
 });

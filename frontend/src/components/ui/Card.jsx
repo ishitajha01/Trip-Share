@@ -1,10 +1,22 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
+import { colors } from "../../theme/colors";
+import { radius } from "../../theme/radius";
+import { shadows } from "../../theme/shadows";
+import { spacing } from "../../theme/spacing";
 
-export default function Card({ children }) {
-  return <View style={styles.card}>{children}</View>;
+/**
+ * Reusable card container with soft shadow and rounded corners.
+ */
+export default function Card({ children, style }) {
+  return <View style={[styles.card, style]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderColor: "#ddd", borderRadius: 8, padding: 12 },
+  card: {
+    backgroundColor: colors.white,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    ...shadows.md,
+  },
 });
