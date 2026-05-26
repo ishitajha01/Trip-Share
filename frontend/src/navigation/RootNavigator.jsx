@@ -6,28 +6,22 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import AuthNavigator from "./AuthNavigator";
 import MainAppNavigator from "./MainAppNavigator";
 
+
 export default function RootNavigator() {
-  // TODO: Replace with real auth state from Redux/store
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
     <NavigationContainer>
-      {/* Dev-only toggle so interns can preview both flows without real auth */}
-      <View style={styles.devToggle}>
-        <Pressable
-          style={styles.devButton}
-          onPress={() => setIsLoggedIn((prev) => !prev)}
-        >
-          <Text style={styles.devButtonText}>
-    {isLoggedIn ? "Switch to Auth" : "Switch to Main App"}
-  </Text>
-        </Pressable>
-      </View>
-
-      {isLoggedIn ? <MainAppNavigator /> : <AuthNavigator />}
+      {isLoggedIn ? (
+        <MainAppNavigator
+          setIsLoggedIn={setIsLoggedIn}
+        />
+      ) : (
+        <AuthNavigator
+          setIsLoggedIn={setIsLoggedIn}
+        />
+      )}
     </NavigationContainer>
-    </SafeAreaView>
   );
 }
 

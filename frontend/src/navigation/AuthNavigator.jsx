@@ -11,19 +11,33 @@ const Stack = createNativeStackNavigator();
  * Auth flow stack: Splash → Login → Register
  * TODO: Replace with real auth state and conditional initial route
  */
-export default function AuthNavigator() {
+export default function AuthNavigator({ setIsLoggedIn }) {
   return (
     <Stack.Navigator
       initialRouteName="Splash"
-      screenOptions={{ headerShown: true }}
+      screenOptions={{ headerShown: false, animation: "fade", }}
     >
       <Stack.Screen
         name="Splash"
         component={SplashScreen}
         options={{ headerShown: false }}
       />
-      <Stack.Screen name="Login" component={LoginScreen} />
-      <Stack.Screen name="Register" component={RegisterScreen} />
+      <Stack.Screen name="Login">
+  {(props) => (
+    <LoginScreen
+      {...props}
+      setIsLoggedIn={setIsLoggedIn}
+    />
+  )}
+</Stack.Screen>
+      <Stack.Screen name="Register">
+  {(props) => (
+    <RegisterScreen
+      {...props}
+      setIsLoggedIn={setIsLoggedIn}
+    />
+  )}
+</Stack.Screen>
     </Stack.Navigator>
   );
 }
