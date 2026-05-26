@@ -12,11 +12,13 @@ const Tab = createBottomTabNavigator();
  * Main app bottom tabs: Home, Trips, Map, Profile
  * Trips tab contains a nested stack (TripsNavigator) for trip-related screens
  */
-export default function MainAppNavigator() {
+export default function MainAppNavigator({
+  setIsLoggedIn,
+}) {
   return (
     <Tab.Navigator
       screenOptions={{
-        headerShown: true,
+        headerShown: false,
       }}
     >
       <Tab.Screen
@@ -30,11 +32,14 @@ export default function MainAppNavigator() {
         options={{ headerShown: false }}
       />
       <Tab.Screen name="Map" component={MapScreen} options={{ title: "Map" }} />
-      <Tab.Screen
-        name="Profile"
-        component={ProfileScreen}
-        options={{ title: "Profile" }}
-      />
+      <Tab.Screen name="Profile">
+  {(props) => (
+    <ProfileScreen
+      {...props}
+      setIsLoggedIn={setIsLoggedIn}
+    />
+  )}
+</Tab.Screen>
     </Tab.Navigator>
   );
 }
