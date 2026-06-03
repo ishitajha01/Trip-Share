@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { login } from "../../services/auth/authService";
 import ScreenContainer from "../../components/layouts/ScreenContainer";
 import {
   KeyboardAvoidingView,
@@ -104,14 +105,21 @@ export default function LoginScreen({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [error, setError] = useState("");
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
-  const handleLogin = () => {
-    // TODO: replace with real auth logic before connecting backend.
-    // For now: navigate directly to the main app stack.
+  const handleLogin = async () => {
+  try {
+    setError("");
+
+    await login(email, password);
+
     setIsLoggedIn(true);
-  };
+  } catch (err) {
+    setError(err.message);
+  }
+};
 
   const handleSignUp = () => {
     navigation.navigate("Register");
@@ -184,7 +192,13 @@ export default function LoginScreen({
             </Pressable>
           </View>
 
-          {/* ── Primary CTA ── */}
+          {/* ── Primary CTA ── */
+          error ? (
+  <Text style={styles.errorText}>
+    {error}
+  </Text>
+) : null
+          }
           <Button
             title="Login"
             variant="primary"
@@ -334,4 +348,10 @@ const styles = StyleSheet.create({
     fontWeight: typography.weights.semibold,
     color: colors.primary,
   },
+  errorText: {
+  color: "#FF3B30",
+  fontSize: typography.sizes.sm,
+  marginBottom: spacing.md,
+  textAlign: "center",
+},
 });

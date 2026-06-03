@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { register } from "../../services/auth/authService";
 import ScreenContainer from "../../components/layouts/ScreenContainer";
 import {
   KeyboardAvoidingView,
@@ -106,6 +107,7 @@ export default function RegisterScreen({ navigation, setIsLoggedIn, }) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [confirmVisible, setConfirmVisible]   = useState(false);
+  const [error, setError] = useState("");
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
@@ -113,11 +115,25 @@ export default function RegisterScreen({ navigation, setIsLoggedIn, }) {
     navigation.goBack();
   };
 
-  const handleRegister = () => {
-    // TODO: add form validation and real auth logic before connecting backend.
-    // TODO: add validation + backend auth later
+  const handleRegister = async () => {
+  try {
+    setError("");
+
+    if (password !== confirmPassword) {
+      throw new Error("Passwords do not match");
+    }
+
+    await register({
+      username,
+      email,
+      password,
+    });
+
     setIsLoggedIn(true);
-  };
+  } catch (err) {
+    setError(err.message);
+  }
+};
 
   const handleLoginNav = () => {
     navigation.navigate("Login");
@@ -227,7 +243,13 @@ export default function RegisterScreen({ navigation, setIsLoggedIn, }) {
 
           </View>
 
-          {/* ── Register CTA ── */}
+          {/* ── Register CTA ── */
+          error ? (
+  <Text style={styles.errorText}>
+    {error}
+  </Text>
+) : null
+          }
           <Button
             title="Create Account"
             variant="primary"
@@ -359,4 +381,10 @@ const styles = StyleSheet.create({
     fontWeight: typography.weights.semibold,
     color: colors.primary,
   },
+  errorText: {
+  color: "#FF3B30",
+  fontSize: typography.sizes.sm,
+  marginBottom: spacing.md,
+  textAlign: "center",
+},
 });
