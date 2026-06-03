@@ -10,14 +10,22 @@ import {
   Platform,
   StatusBar,
 } from 'react-native';
-import MapView, { UrlTile, PROVIDER_DEFAULT } from 'react-native-maps';
+import MapView, { Marker, PROVIDER_DEFAULT } from 'react-native-maps';
 import * as Location from 'expo-location';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
+import {
+  selectCurrentLocation,
+  selectIsTracking,
+  selectMemberLocations,
+} from '../../store/locationSlice';
+import {
+  initLocationService,
+  startLocationTracking,
+  stopLocationTracking,
+} from '../../services/locationService';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
-// Default region used before GPS is available.
-// Stage 3 will replace this with the live user position.
 const DEFAULT_REGION = {
   latitude: 20.5937,
   longitude: 78.9629,
@@ -25,57 +33,69 @@ const DEFAULT_REGION = {
   longitudeDelta: 30,
 };
 
-// OpenStreetMap tile URL.
-// Using a standard OSM CDN — no API key required.
-//const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+// Placeholder tripId until i2 integration in Stage 5
+const TEMP_TRIP_ID = 'dev-trip-001';
 
 // ─── MapScreen ───────────────────────────────────────────────────────────────
 
 export default function MapScreen() {
   const mapRef = useRef(null);
+  const dispatch = useDispatch();
 
-  // UI state
   const [mapReady, setMapReady] = useState(false);
-  const [permissionStatus, setPermissionStatus] = useState(null); // null | 'granted' | 'denied'
+  const [permissionStatus, setPermissionStatus] = useState(null);
   const [error, setError] = useState(null);
+  const [hasAnimated, setHasAnimated] = useState(false);
 
-  // ── Redux state (stubbed for Stage 3/4 activation) ──
-  // Stage 3: locationService will populate currentLocation
-  // Stage 4: memberLocations will drive MemberMarker rendering
-  const memberLocations = useSelector(
-    (state) => state.location?.memberLocations ?? {}
-  );
-  const isTracking = useSelector(
-    (state) => state.location?.isTracking ?? false
-  );
+  const currentLocation = useSelector(selectCurrentLocation);
+  const isTracking = useSelector(selectIsTracking);
+  const memberLocations = useSelector(selectMemberLocations);
 
-  // ── Permission check on mount ──────────────────────────────────────────────
-  // Stage 3 will move the actual GPS start into locationService.js.
-  // Here we only check permission so the UI can reflect the correct state.
   useEffect(() => {
+    initLocationService(dispatch);
+
     (async () => {
       try {
         const { status } = await Location.requestForegroundPermissionsAsync();
-        setPermissionStatus(status === 'granted' ? 'granted' : 'denied');
+        if (status !== 'granted') {
+          setPermissionStatus('denied');
+          return;
+        }
+        setPermissionStatus('granted');
+        await startLocationTracking(TEMP_TRIP_ID);
       } catch (err) {
-        setError('Failed to request location permissions.');
-        setPermissionStatus('denied');
+        setError('Failed to start location tracking.');
+        console.error('[MapScreen] Init error:', err);
       }
     })();
+
+    return () => {
+      stopLocationTracking();
+    };
   }, []);
 
-  // ── Handlers ───────────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (currentLocation && mapReady && !hasAnimated) {
+      mapRef.current?.animateToRegion(
+        {
+          latitude: currentLocation.latitude,
+          longitude: currentLocation.longitude,
+          latitudeDelta: 0.01,
+          longitudeDelta: 0.01,
+        },
+        1000
+      );
+      setHasAnimated(true);
+    }
+  }, [currentLocation, mapReady]);
 
-  const handleMapReady = () => {
-    setMapReady(true);
-  };
+  const handleMapReady = () => setMapReady(true);
 
   const handleMapError = (e) => {
     setError('Map failed to load. Please try again.');
     console.warn('[MapScreen] Map error:', e);
   };
 
-  // ── Render: permission denied ──────────────────────────────────────────────
   if (permissionStatus === 'denied') {
     return (
       <View style={styles.centeredContainer}>
@@ -89,7 +109,6 @@ export default function MapScreen() {
     );
   }
 
-  // ── Render: error ──────────────────────────────────────────────────────────
   if (error) {
     return (
       <View style={styles.centeredContainer}>
@@ -106,12 +125,10 @@ export default function MapScreen() {
     );
   }
 
-  // ── Render: main map ───────────────────────────────────────────────────────
   return (
     <View style={styles.container}>
       <StatusBar translucent backgroundColor="transparent" />
 
-      {/* Loading overlay — shown until map signals ready */}
       {!mapReady && (
         <View style={styles.loadingOverlay}>
           <ActivityIndicator size="large" color="#4A90E2" />
@@ -126,54 +143,53 @@ export default function MapScreen() {
         initialRegion={DEFAULT_REGION}
         onMapReady={handleMapReady}
         onError={handleMapError}
-        showsUserLocation={false}   // Stage 3 will manage this via locationService
+        showsUserLocation={false}
         showsMyLocationButton={false}
         showsCompass={true}
-        showsScale={false}
         rotateEnabled={true}
-        pitchEnabled={false}        // Keep flat — better for trip tracking UX
+        pitchEnabled={false}
         zoomEnabled={true}
         scrollEnabled={true}
         loadingEnabled={true}
         loadingIndicatorColor="#4A90E2"
         loadingBackgroundColor="#1a1a2e"
       >
-        {/* ── OpenStreetMap Tile Layer ──────────────────────────────────── */}
-        
-        {/*<UrlTile
-          urlTemplate={OSM_TILE_URL}
-          maximumZ={19}
-          flipY={false}
-          tileSize={256}
-          shouldReplaceMapContent={false}
-        />*/}
-
-        {/* ── Stage 3 Integration Point ─────────────────────────────────
-            Current user's location marker will be added here.
-            locationService.js → Redux locationSlice → rendered here.
-        ──────────────────────────────────────────────────────────────── */}
+        {/* ── Current User Marker ───────────────────────────────────────── */}
+        {currentLocation && (
+          <Marker
+            coordinate={{
+              latitude: currentLocation.latitude,
+              longitude: currentLocation.longitude,
+            }}
+            title="You"
+            anchor={{ x: 0.5, y: 0.5 }}
+          >
+            <View style={styles.userMarkerOuter}>
+              <View style={styles.userMarkerInner} />
+            </View>
+          </Marker>
+        )}
 
         {/* ── Stage 4 Integration Point ─────────────────────────────────
-            Member markers rendered from Redux memberLocations:
             Object.entries(memberLocations).map(([userId, data]) => (
               <MemberMarker key={userId} userId={userId} data={data} />
             ))
         ──────────────────────────────────────────────────────────────── */}
       </MapView>
 
-      {/* ── Debug pill — remove before production ─────────────────────── */}
       {__DEV__ && mapReady && (
         <View style={styles.debugPill}>
           <Text style={styles.debugText}>
-            OSM ✓ {isTracking ? '· GPS ON' : '· GPS OFF'}
+            {isTracking ? '📍 GPS ON' : '⏸ GPS OFF'}
+            {currentLocation
+              ? `  ${currentLocation.latitude.toFixed(4)}, ${currentLocation.longitude.toFixed(4)}`
+              : '  waiting...'}
           </Text>
         </View>
       )}
     </View>
   );
 }
-
-// ─── Styles ──────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
   container: {
@@ -185,8 +201,6 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-
-  // Loading overlay
   loadingOverlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: '#1a1a2e',
@@ -201,8 +215,6 @@ const styles = StyleSheet.create({
     fontFamily: Platform.OS === 'android' ? 'sans-serif-light' : 'Helvetica Neue',
     letterSpacing: 0.5,
   },
-
-  // Permission / error state
   centeredContainer: {
     flex: 1,
     backgroundColor: '#1a1a2e',
@@ -239,8 +251,22 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontSize: 14,
   },
-
-  // Dev debug pill
+  userMarkerOuter: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: 'rgba(74, 144, 226, 0.4)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: '#4A90E2',
+  },
+  userMarkerInner: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: '#4A90E2',
+  },
   debugPill: {
     position: 'absolute',
     top: 52,
