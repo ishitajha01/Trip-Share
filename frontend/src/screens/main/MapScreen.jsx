@@ -10,7 +10,7 @@ import {
   Platform,
   StatusBar,
 } from 'react-native';
-import MapView, { Marker, PROVIDER_DEFAULT } from 'react-native-maps';
+import MapLibreGL from '@maplibre/maplibre-react-native';
 import * as Location from 'expo-location';
 import { useSelector, useDispatch } from 'react-redux';
 import {
@@ -24,28 +24,35 @@ import {
   stopLocationTracking,
 } from '../../services/locationService';
 
-// ─── Constants ───────────────────────────────────────────────────────────────
+MapLibreGL.setAccessToken(null);
 
-const DEFAULT_REGION = {
-  latitude: 20.5937,
-  longitude: 78.9629,
-  latitudeDelta: 30,
-  longitudeDelta: 30,
+const OSM_STYLE = {
+  version: 8,
+  sources: {
+    osm: {
+      type: 'raster',
+      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+      tileSize: 256,
+      attribution: '© OpenStreetMap contributors',
+    },
+  },
+  layers: [
+    {
+      id: 'osm-tiles',
+      type: 'raster',
+      source: 'osm',
+    },
+  ],
 };
 
-// Placeholder tripId until i2 integration in Stage 5
 const TEMP_TRIP_ID = 'dev-trip-001';
 
-// ─── MapScreen ───────────────────────────────────────────────────────────────
-
 export default function MapScreen() {
-  const mapRef = useRef(null);
   const dispatch = useDispatch();
 
   const [mapReady, setMapReady] = useState(false);
   const [permissionStatus, setPermissionStatus] = useState(null);
   const [error, setError] = useState(null);
-  const [hasAnimated, setHasAnimated] = useState(false);
 
   const currentLocation = useSelector(selectCurrentLocation);
   const isTracking = useSelector(selectIsTracking);
@@ -73,28 +80,6 @@ export default function MapScreen() {
       stopLocationTracking();
     };
   }, []);
-
-  useEffect(() => {
-    if (currentLocation && mapReady && !hasAnimated) {
-      mapRef.current?.animateToRegion(
-        {
-          latitude: currentLocation.latitude,
-          longitude: currentLocation.longitude,
-          latitudeDelta: 0.01,
-          longitudeDelta: 0.01,
-        },
-        1000
-      );
-      setHasAnimated(true);
-    }
-  }, [currentLocation, mapReady]);
-
-  const handleMapReady = () => setMapReady(true);
-
-  const handleMapError = (e) => {
-    setError('Map failed to load. Please try again.');
-    console.warn('[MapScreen] Map error:', e);
-  };
 
   if (permissionStatus === 'denied') {
     return (
@@ -136,46 +121,43 @@ export default function MapScreen() {
         </View>
       )}
 
-      <MapView
-        ref={mapRef}
+      <MapLibreGL.MapView
         style={styles.map}
-        provider={PROVIDER_DEFAULT}
-        initialRegion={DEFAULT_REGION}
-        onMapReady={handleMapReady}
-        onError={handleMapError}
-        showsUserLocation={false}
-        showsMyLocationButton={false}
-        showsCompass={true}
-        rotateEnabled={true}
-        pitchEnabled={false}
-        zoomEnabled={true}
-        scrollEnabled={true}
-        loadingEnabled={true}
-        loadingIndicatorColor="#4A90E2"
-        loadingBackgroundColor="#1a1a2e"
+        styleJSON={JSON.stringify(OSM_STYLE)}
+        onDidFinishLoadingMap={() => {
+          console.log('MAP READY');
+          setMapReady(true);
+        }}
+        logoEnabled={false}
+        attributionEnabled={true}
       >
-        {/* ── Current User Marker ───────────────────────────────────────── */}
+        <MapLibreGL.Camera
+          defaultSettings={{
+            centerCoordinate: [78.9629, 20.5937],
+            zoomLevel: 4,
+          }}
+          centerCoordinate={
+            currentLocation
+              ? [currentLocation.longitude, currentLocation.latitude]
+              : [78.9629, 20.5937]
+          }
+          zoomLevel={currentLocation ? 15 : 4}
+          animationDuration={1000}
+        />
+
+        {/* ── Current User Marker ── */}
         {currentLocation && (
-          <Marker
-            coordinate={{
-              latitude: currentLocation.latitude,
-              longitude: currentLocation.longitude,
-            }}
+          <MapLibreGL.PointAnnotation
+            id="userLocation"
+            coordinate={[currentLocation.longitude, currentLocation.latitude]}
             title="You"
-            anchor={{ x: 0.5, y: 0.5 }}
           >
             <View style={styles.userMarkerOuter}>
               <View style={styles.userMarkerInner} />
             </View>
-          </Marker>
+          </MapLibreGL.PointAnnotation>
         )}
-
-        {/* ── Stage 4 Integration Point ─────────────────────────────────
-            Object.entries(memberLocations).map(([userId, data]) => (
-              <MemberMarker key={userId} userId={userId} data={data} />
-            ))
-        ──────────────────────────────────────────────────────────────── */}
-      </MapView>
+      </MapLibreGL.MapView>
 
       {__DEV__ && mapReady && (
         <View style={styles.debugPill}>
