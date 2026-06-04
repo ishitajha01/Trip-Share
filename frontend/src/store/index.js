@@ -1,8 +1,14 @@
-import authSlice from "./authSlice";
+import { configureStore } from '@reduxjs/toolkit';
+import authReducer from './authSlice';
+import locationReducer from './locationSlice';
+import tripReducer from './tripSlice';
 
-// TODO: Replace with real Redux store setup
-const store = {
-  auth: authSlice.initialState,
-};
+const store = configureStore({
+  reducer: {
+    auth: authReducer,
+    location: locationReducer,
+    trips: tripReducer,
+  },
+});
 
 export default store;
