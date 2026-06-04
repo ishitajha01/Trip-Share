@@ -38,3 +38,4 @@ const styles = StyleSheet.create({
   link: { padding: 10 },
   linkText: { color: "#007AFF", fontSize: 16 },
 });
+
