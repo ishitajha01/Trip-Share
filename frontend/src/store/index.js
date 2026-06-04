@@ -1,10 +1,14 @@
 import { configureStore } from '@reduxjs/toolkit';
-import authReducer from './authSlice'; // This looks for authSlice.js in the same src/store folder
-import tripReducer from './tripSlice'; // This looks for tripSlice.js in the same src/store folder
+import authReducer from './authSlice';
+import locationReducer from './locationSlice';
+import tripReducer from './tripSlice';
 
-export const store = configureStore({
+const store = configureStore({
   reducer: {
     auth: authReducer,
+    location: locationReducer,
     trips: tripReducer,
   },
 });
+
+export default store;
