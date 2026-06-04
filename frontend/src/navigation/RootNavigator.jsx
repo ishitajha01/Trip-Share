@@ -8,7 +8,7 @@ import MainAppNavigator from "./MainAppNavigator";
 
 
 export default function RootNavigator() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(true);
 
   return (
     <NavigationContainer>
