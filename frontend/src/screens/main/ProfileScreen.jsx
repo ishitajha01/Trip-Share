@@ -17,15 +17,13 @@ import { shadows } from "../../theme/shadows";
 import { spacing } from "../../theme/spacing";
 import { typography } from "../../theme/typography";
 
+import { useSelector, useDispatch } from "react-redux";
+import { logout } from "../../store/authSlice";
+
 // ─── Mock data ────────────────────────────────────────────────────────────────
 // Replace with real user data / store selectors when backend is ready.
 
-const MOCK_USER = {
-  name: "John Doe",
-  email: "john.doe@example.com",
-  tripsCreated: 12,
-  tripsJoined: 28,
-};
+
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -128,6 +126,11 @@ function LogoutOverlay({ visible, onAnimationEnd }) {
  */
 export default function ProfileScreen({ navigation, setIsLoggedIn }) {
   const [showLogoutOverlay, setShowLogoutOverlay] = useState(false);
+  const dispatch = useDispatch();
+
+const currentUser = useSelector(
+  (state) => state.auth.user
+);
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
@@ -136,15 +139,15 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
   };
 
   const handleLogout = () => {
-    setShowLogoutOverlay(true);
-  };
+  setShowLogoutOverlay(true);
+};
 
   const handleLogoutAnimationEnd = () => {
     setShowLogoutOverlay(false);
+    dispatch(logout());
 
     // Prefer the root-level setter passed down from RootNavigator.
     // Falls back to resetting the navigation stack to Splash.
-    setIsLoggedIn(false);
   };
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -192,12 +195,16 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
             <View style={styles.avatarRing}>
               <Avatar
                 size="large"
-                initials="JD"
+                initials={
+                  currentUser?.username
+                  ?.substring(0, 2)
+                  .toUpperCase() || "GU"
+                }
                 // uri={user.avatarUri}  ← swap in when ready
               />
             </View>
-            <Text style={styles.userName}>{MOCK_USER.name}</Text>
-            <Text style={styles.userEmail}>{MOCK_USER.email}</Text>
+            <Text style={styles.userName}>{currentUser?.username || "Guest"}</Text>
+            <Text style={styles.userEmail}>{currentUser?.email || "guest@example.com"}</Text>
           </View>
         </View>
 
@@ -208,13 +215,13 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
           <ProfileRow
             icon="🗂️"
             label="Trips Created"
-            value={MOCK_USER.tripsCreated}
+            value={currentUser?.tripsCreated ?? 0}
             onPress={() => {/* TODO */}}
           />
           <ProfileRow
             icon="👥"
             label="Trips Joined"
-            value={MOCK_USER.tripsJoined}
+            value={currentUser?.tripsJoined ?? 0}
             onPress={() => {/* TODO */}}
           />
 

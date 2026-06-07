@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { login } from "../../services/auth/authService";
 import ScreenContainer from "../../components/layouts/ScreenContainer";
 import {
   KeyboardAvoidingView,
@@ -18,6 +19,13 @@ import { radius } from "../../theme/radius";
 import { shadows } from "../../theme/shadows";
 import { spacing } from "../../theme/spacing";
 import { typography } from "../../theme/typography";
+
+import { useDispatch } from "react-redux";
+import {
+  loginSuccess,
+  setAuthError,
+} from "../../store/authSlice";
+
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
@@ -104,14 +112,25 @@ export default function LoginScreen({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [error, setError] = useState("");
+  const dispatch = useDispatch();
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
-  const handleLogin = () => {
-    // TODO: replace with real auth logic before connecting backend.
-    // For now: navigate directly to the main app stack.
-    setIsLoggedIn(true);
-  };
+  const handleLogin = async () => {
+  try {
+    setError("");
+
+    const user = await login(email, password);
+
+    dispatch(loginSuccess(user));
+
+  } catch (err) {
+    dispatch(setAuthError(err.message));
+
+    setError(err.message);
+  }
+};
 
   const handleSignUp = () => {
     navigation.navigate("Register");
@@ -184,7 +203,13 @@ export default function LoginScreen({
             </Pressable>
           </View>
 
-          {/* ── Primary CTA ── */}
+          {/* ── Primary CTA ── */
+          error ? (
+  <Text style={styles.errorText}>
+    {error}
+  </Text>
+) : null
+          }
           <Button
             title="Login"
             variant="primary"
@@ -334,4 +359,10 @@ const styles = StyleSheet.create({
     fontWeight: typography.weights.semibold,
     color: colors.primary,
   },
+  errorText: {
+  color: "#FF3B30",
+  fontSize: typography.sizes.sm,
+  marginBottom: spacing.md,
+  textAlign: "center",
+},
 });

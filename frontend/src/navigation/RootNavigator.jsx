@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React from "react";
+import { useSelector } from "react-redux";
 import { NavigationContainer } from "@react-navigation/native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -8,17 +9,17 @@ import MainAppNavigator from "./MainAppNavigator";
 
 
 export default function RootNavigator() {
-  const [isLoggedIn, setIsLoggedIn] = useState(true);
+  const isAuthenticated = useSelector(
+    (state) => state.auth.isAuthenticated
+  );
 
   return (
     <NavigationContainer>
-      {isLoggedIn ? (
+      {isAuthenticated ? (
         <MainAppNavigator
-          setIsLoggedIn={setIsLoggedIn}
         />
       ) : (
         <AuthNavigator
-          setIsLoggedIn={setIsLoggedIn}
         />
       )}
     </NavigationContainer>
