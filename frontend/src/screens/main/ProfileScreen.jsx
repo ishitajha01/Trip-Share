@@ -1,5 +1,4 @@
 import React, { useRef, useState } from "react";
-import { getCurrentUser } from "../../mock/auth/mockSession";
 import ScreenContainer from "../../components/layouts/ScreenContainer";
 import {
   Animated,
@@ -17,6 +16,9 @@ import { radius } from "../../theme/radius";
 import { shadows } from "../../theme/shadows";
 import { spacing } from "../../theme/spacing";
 import { typography } from "../../theme/typography";
+
+import { useSelector, useDispatch } from "react-redux";
+import { logout } from "../../store/authSlice";
 
 // ─── Mock data ────────────────────────────────────────────────────────────────
 // Replace with real user data / store selectors when backend is ready.
@@ -124,7 +126,11 @@ function LogoutOverlay({ visible, onAnimationEnd }) {
  */
 export default function ProfileScreen({ navigation, setIsLoggedIn }) {
   const [showLogoutOverlay, setShowLogoutOverlay] = useState(false);
-  const currentUser = getCurrentUser();
+  const dispatch = useDispatch();
+
+const currentUser = useSelector(
+  (state) => state.auth.user
+);
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
@@ -133,15 +139,15 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
   };
 
   const handleLogout = () => {
-    setShowLogoutOverlay(true);
-  };
+  setShowLogoutOverlay(true);
+};
 
   const handleLogoutAnimationEnd = () => {
     setShowLogoutOverlay(false);
+    dispatch(logout());
 
     // Prefer the root-level setter passed down from RootNavigator.
     // Falls back to resetting the navigation stack to Splash.
-    setIsLoggedIn(false);
   };
 
   // ── Render ────────────────────────────────────────────────────────────────

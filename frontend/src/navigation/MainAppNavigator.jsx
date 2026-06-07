@@ -13,7 +13,6 @@ const Tab = createBottomTabNavigator();
  * Trips tab contains a nested stack (TripsNavigator) for trip-related screens
  */
 export default function MainAppNavigator({
-  setIsLoggedIn,
 }) {
   return (
     <Tab.Navigator
@@ -36,7 +35,6 @@ export default function MainAppNavigator({
   {(props) => (
     <ProfileScreen
       {...props}
-      setIsLoggedIn={setIsLoggedIn}
     />
   )}
 </Tab.Screen>

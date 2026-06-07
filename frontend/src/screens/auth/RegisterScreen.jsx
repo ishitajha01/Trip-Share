@@ -13,6 +13,13 @@ import {
   View,
 } from "react-native";
 
+import { useDispatch } from "react-redux";
+
+import {
+  registerSuccess,
+  setAuthError,
+} from "../../store/authSlice";
+
 import Button from "../../components/ui/Button";
 import { colors } from "../../theme/colors";
 import { radius } from "../../theme/radius";
@@ -108,6 +115,7 @@ export default function RegisterScreen({ navigation, setIsLoggedIn, }) {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [confirmVisible, setConfirmVisible]   = useState(false);
   const [error, setError] = useState("");
+  const dispatch = useDispatch();
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
@@ -117,20 +125,22 @@ export default function RegisterScreen({ navigation, setIsLoggedIn, }) {
 
   const handleRegister = async () => {
   try {
-    setError("");
-
     if (password !== confirmPassword) {
-      throw new Error("Passwords do not match");
+      setError("Passwords do not match");
+      return;
     }
 
-    await register({
+    const user = await register({
       username,
       email,
       password,
     });
 
-    setIsLoggedIn(true);
+    dispatch(registerSuccess(user));
+
   } catch (err) {
+    dispatch(setAuthError(err.message));
+
     setError(err.message);
   }
 };

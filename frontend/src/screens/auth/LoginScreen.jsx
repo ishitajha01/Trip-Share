@@ -20,6 +20,13 @@ import { shadows } from "../../theme/shadows";
 import { spacing } from "../../theme/spacing";
 import { typography } from "../../theme/typography";
 
+import { useDispatch } from "react-redux";
+import {
+  loginSuccess,
+  setAuthError,
+} from "../../store/authSlice";
+
+
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
 /**
@@ -106,6 +113,7 @@ export default function LoginScreen({
   const [password, setPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [error, setError] = useState("");
+  const dispatch = useDispatch();
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
@@ -113,10 +121,13 @@ export default function LoginScreen({
   try {
     setError("");
 
-    await login(email, password);
+    const user = await login(email, password);
 
-    setIsLoggedIn(true);
+    dispatch(loginSuccess(user));
+
   } catch (err) {
+    dispatch(setAuthError(err.message));
+
     setError(err.message);
   }
 };
