@@ -1,6 +1,15 @@
 // In-memory mock user database
 // Replace this with real API/database calls later
 
+export const GUEST_USER = {
+  id: "guest",
+  username: "Guest User",
+  email: "",
+  tripsCreated: 0,
+  tripsJoined: 0,
+  isGuest: true,
+};
+
 export const mockUsers = [
   {
     id: "1",
@@ -9,5 +18,6 @@ export const mockUsers = [
     password: "123456",
     tripsCreated: 12,
     tripsJoined: 28,
+    isGuest: false,
   },
 ];

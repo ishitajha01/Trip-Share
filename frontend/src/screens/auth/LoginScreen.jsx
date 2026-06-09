@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { login } from "../../services/auth/authService";
+import { continueAsGuest } from "../../mock/auth/mockGuestService";
 import { saveAuthUser } from "../../services/auth/authStorage";
 import ScreenContainer from "../../components/layouts/ScreenContainer";
 import {
@@ -135,6 +136,14 @@ export default function LoginScreen({
   }
 };
 
+const handleGuestLogin = async () => {
+  const guestUser = await continueAsGuest();
+
+  dispatch(loginSuccess(guestUser));
+
+  await saveAuthUser(guestUser);
+};
+
   const handleSignUp = () => {
     navigation.navigate("Register");
   };
@@ -226,7 +235,7 @@ export default function LoginScreen({
           <Button
             title="Continue as Guest"
             variant="secondary"
-            onPress={() => {/* TODO: guest session logic */}}
+            onPress={handleGuestLogin}
           />
 
           {/* ── Sign-up footer ── */}
