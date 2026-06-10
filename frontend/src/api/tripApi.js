@@ -36,9 +36,9 @@ export const fetchTripDetailsApi = async (id) => {
 /**
  * Join a trip using an invite token (from QR / deep link).
  * POST /api/trips/join/
- * @param {string} inviteToken - The unique invite token string
+ * @param {string} inviteCode - The unique invite token string
  */
-export const joinTripApi = async (inviteToken) => {
-  const response = await client.post('/api/trips/join/', { invite_token: inviteToken });
+export const joinTripApi = async (inviteCode) => {
+  const response = await client.post('/api/trips/join/', { invite_code: inviteCode });
   return response.data;
 };

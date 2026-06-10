@@ -1,6 +1,6 @@
 // src/screens/trips/TripEndedScreen.jsx
 // SCAFFOLD — Intern 2 (I2) | Trips & Invite Domain
-// Phase: Structural Wireframe / Bare-Minimum Placeholder
+// Phase: UI Refactor — StyleSheet (NativeWind-independent, guaranteed render)
 //
 // PURPOSE:
 //   End state screen shown when a trip's status changes to 'past' or 'cancelled'.
@@ -23,7 +23,19 @@
 //   [ ] Coordinate with I3 to confirm the trip_ended event payload shape
 
 import React from 'react';
-import { View, Text, Button, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  SafeAreaView,
+  StatusBar,
+  StyleSheet,
+} from 'react-native';
+
+// ── Fixture import ────────────────────────────────────────────────────────────
+// CONFETTI is a pure UI constant — it has no backend equivalent and will never
+// be replaced by an API response. It is centralised here purely for file hygiene.
+import { CONFETTI } from '../../fixtures/tripFixtures';
 
 export default function TripEndedScreen({ route, navigation }) {
 
@@ -31,50 +43,194 @@ export default function TripEndedScreen({ route, navigation }) {
   // TODO: Read currentTrip summary data from Redux for display
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
 
-      <Text style={styles.title}>Trip Ended Screen</Text>
-      <Text style={styles.subtitle}>[ Trip summary will render here ]</Text>
+      {/* ── Main centered content ─────────────────────────────────────────── */}
+      <View style={styles.body}>
 
-      {/* TODO: Replace with real currentTrip.name */}
-      <Text style={styles.placeholder}>[ Trip name ]</Text>
+        {/* ── Success badge + confetti illustration ─────────────────────── */}
+        <View style={styles.badgeWrapper}>
 
-      {/* TODO: Replace with real trip dates */}
-      <Text style={styles.placeholder}>[ Trip dates ]</Text>
+          {/* Confetti layer — absolutely positioned around the badge */}
+          <View style={styles.confettiCanvas}>
+            {CONFETTI.map((dot, i) => (
+              <View
+                key={i}
+                style={{
+                  position: 'absolute',
+                  top: dot.top,
+                  left: dot.left,
+                  width: dot.w,
+                  height: dot.h,
+                  backgroundColor: dot.color,
+                  borderRadius: dot.br,
+                  transform: [{ rotate: `${dot.r}deg` }],
+                  opacity: 0.85,
+                }}
+              />
+            ))}
 
-      {/* TODO: Replace with real final member count */}
-      <Text style={styles.placeholder}>[ Final member count ]</Text>
+            {/* Green checkmark circle — centred over confetti */}
+            <View style={styles.badgeCenterWrapper}>
+              {/* Outer soft green halo */}
+              <View style={styles.badgeHalo}>
+                {/* Solid green circle */}
+                <View style={styles.badgeSolid}>
+                  {/* Checkmark */}
+                  <Text style={styles.badgeCheckmark}>✓</Text>
+                </View>
+              </View>
+            </View>
+          </View>
 
-      {/* TODO: Replace with real trip summary stats block */}
-      <Text style={styles.placeholder}>[ Trip summary stats ]</Text>
+        </View>
 
+        {/* ── Typography block ─────────────────────────────────────────────── */}
+
+        {/* Large bold heading */}
+        <Text style={styles.heading}>Trip Ended</Text>
+
+        {/* Descriptor subtext */}
+        {/* TODO: Replace static trip name with currentTrip.name from Redux */}
+        <Text style={styles.subtext}>
+          Goa Friends Trip has ended.{'\n'}Thank you for traveling together!
+        </Text>
+
+        {/* ── Trip summary stats block ──────────────────────────────────────── */}
+        {/* TODO: Replace placeholders with real stats from Redux currentTrip   */}
+        {/* TODO: Add total distance, duration, and final member count here     */}
+        {/* [ Trip name ]          → currentTrip.name                          */}
+        {/* [ Trip dates ]         → currentTrip.start_date → end_date         */}
+        {/* [ Final member count ] → currentTrip.member_count                  */}
+        {/* [ Trip summary stats ] → distance, hours, etc.                     */}
+
+      </View>
+
+      {/* ── Footer: Back to Home button ───────────────────────────────────── */}
       {/* TODO: Replace with navigation.reset() to clear stack back to TripsHome */}
-      <Button
-        title="Back to Trips"
-        onPress={() => navigation.navigate('TripsHome')}
-      />
+      <View style={styles.footer}>
+        <TouchableOpacity
+          style={styles.backToHomeBtn}
+          activeOpacity={0.85}
+          onPress={() => navigation.navigate('TripsHome')}
+        >
+          <Text style={styles.backToHomeBtnText}>Back to Home</Text>
+        </TouchableOpacity>
+      </View>
 
-    </View>
+    </SafeAreaView>
   );
 }
 
+// ── Styles ────────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  container: {
+
+  // Screen
+  safeArea: {
     flex: 1,
+    backgroundColor: '#ffffff',
+  },
+
+  // Body — vertically and horizontally centered
+  body: {
+    flex: 1,
+    alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 32,
+  },
+
+  // Badge + confetti wrapper
+  badgeWrapper: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 32,
+  },
+
+  // Confetti canvas — fixed size container for absolute-positioned dots
+  confettiCanvas: {
+    width: 300,
+    height: 160,
+    position: 'relative',
+  },
+
+  // Badge centered absolutely over confetti canvas
+  badgeCenterWrapper: {
+    position: 'absolute',
+    top: 22,
+    left: 0,
+    right: 0,
     alignItems: 'center',
   },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 8,
+
+  // Outer soft green halo ring
+  badgeHalo: {
+    width: 112,
+    height: 112,
+    borderRadius: 56,
+    backgroundColor: '#DCFCE7',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  subtitle: {
-    fontSize: 14,
-    marginBottom: 16,
+
+  // Solid green filled circle
+  badgeSolid: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#22C55E',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#16A34A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 4,
   },
-  placeholder: {
-    fontSize: 12,
+
+  // White checkmark inside badge
+  badgeCheckmark: {
+    fontSize: 36,
+    color: '#ffffff',
+    lineHeight: 42,
+    fontWeight: '700',
+  },
+
+  // Typography
+  heading: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#111827',
+    textAlign: 'center',
+    lineHeight: 30,
     marginBottom: 12,
+  },
+  subtext: {
+    fontSize: 14,
+    color: '#9CA3AF',
+    textAlign: 'center',
+    lineHeight: 22,
+    paddingHorizontal: 16,
+  },
+
+  // Footer
+  footer: {
+    paddingHorizontal: 16,
+    paddingBottom: 32,
+    paddingTop: 12,
+    backgroundColor: '#ffffff',
+  },
+  backToHomeBtn: {
+    backgroundColor: '#2563EB',
+    borderRadius: 12,
+    paddingVertical: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  backToHomeBtnText: {
+    color: '#ffffff',
+    fontSize: 14,
+    fontWeight: '700',
+    letterSpacing: 0.3,
   },
 });

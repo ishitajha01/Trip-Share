@@ -63,9 +63,9 @@ export const fetchTripDetails = createAsyncThunk(
  */
 export const joinTrip = createAsyncThunk(
   'trips/joinTrip',
-  async (inviteToken, { rejectWithValue }) => {
+  async (inviteCode, { rejectWithValue }) => {
     try {
-      const data = await joinTripApi(inviteToken);
+      const data = await joinTripApi(inviteCode);
       return data;
     } catch (err) {
       return rejectWithValue(err.response?.data || err.message);
