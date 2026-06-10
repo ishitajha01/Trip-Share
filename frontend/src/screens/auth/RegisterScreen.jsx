@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { register } from "../../services/auth/authService";
+import { saveAuthUser } from "../../services/auth/authStorage";
 import ScreenContainer from "../../components/layouts/ScreenContainer";
 import {
   KeyboardAvoidingView,
@@ -137,6 +138,8 @@ export default function RegisterScreen({ navigation, setIsLoggedIn, }) {
     });
 
     dispatch(registerSuccess(user));
+
+    await saveAuthUser(user);
 
   } catch (err) {
     dispatch(setAuthError(err.message));

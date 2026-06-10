@@ -19,6 +19,7 @@ import { typography } from "../../theme/typography";
 
 import { useSelector, useDispatch } from "react-redux";
 import { logout } from "../../store/authSlice";
+import { clearAuthUser } from "../../services/auth/authStorage";
 
 // ─── Mock data ────────────────────────────────────────────────────────────────
 // Replace with real user data / store selectors when backend is ready.
@@ -142,8 +143,9 @@ const currentUser = useSelector(
   setShowLogoutOverlay(true);
 };
 
-  const handleLogoutAnimationEnd = () => {
+  const handleLogoutAnimationEnd = async () => {
     setShowLogoutOverlay(false);
+    await clearAuthUser();
     dispatch(logout());
 
     // Prefer the root-level setter passed down from RootNavigator.

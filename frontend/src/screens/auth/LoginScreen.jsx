@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { login } from "../../services/auth/authService";
+import { continueAsGuest } from "../../mock/auth/mockGuestService";
+import { saveAuthUser } from "../../services/auth/authStorage";
 import ScreenContainer from "../../components/layouts/ScreenContainer";
 import {
   KeyboardAvoidingView,
@@ -125,11 +127,21 @@ export default function LoginScreen({
 
     dispatch(loginSuccess(user));
 
+    await saveAuthUser(user);
+
   } catch (err) {
     dispatch(setAuthError(err.message));
 
     setError(err.message);
   }
+};
+
+const handleGuestLogin = async () => {
+  const guestUser = await continueAsGuest();
+
+  dispatch(loginSuccess(guestUser));
+
+  await saveAuthUser(guestUser);
 };
 
   const handleSignUp = () => {
@@ -223,7 +235,7 @@ export default function LoginScreen({
           <Button
             title="Continue as Guest"
             variant="secondary"
-            onPress={() => {/* TODO: guest session logic */}}
+            onPress={handleGuestLogin}
           />
 
           {/* ── Sign-up footer ── */}

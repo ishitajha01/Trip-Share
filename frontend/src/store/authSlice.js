@@ -40,12 +40,19 @@ const authSlice = createSlice({
       state.isAuthenticated = false;
       state.error = null;
     },
+
+    restoreSession: (state, action) => {
+      state.user = action.payload;
+      state.isAuthenticated = true;
+      state.error = null;
+},
   },
 });
 
 export const {
   loginSuccess,
   registerSuccess,
+  restoreSession,
   setAuthError,
   clearAuthError,
   logout,

@@ -1,5 +1,7 @@
-import React from "react";
-import { useSelector } from "react-redux";
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { restoreSession } from "../store/authSlice";
+import { getAuthUser } from "../services/auth/authStorage";
 import { NavigationContainer } from "@react-navigation/native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -12,6 +14,28 @@ export default function RootNavigator() {
   const isAuthenticated = useSelector(
     (state) => state.auth.isAuthenticated
   );
+
+  const dispatch = useDispatch();
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+  const restoreUser = async () => {
+    const user = await getAuthUser();
+
+    if (user) {
+      dispatch(restoreSession(user));
+    }
+
+    setLoading(false);
+  };
+
+  restoreUser();
+}, []);
+
+  if (loading) {
+  return null;
+}
+
 
   return (
     <NavigationContainer>
