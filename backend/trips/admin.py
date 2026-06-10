@@ -1,3 +1,6 @@
 from django.contrib import admin
+from .models import Trip, TripMember, LocationUpdate
 
-# Register your models here.
+admin.site.register(Trip)
+admin.site.register(TripMember)
+admin.site.register(LocationUpdate)
