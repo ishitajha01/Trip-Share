@@ -1,7 +1,7 @@
 # TripShare API Documentation
 
 > Written by i4 — Backend Core  
-> Last updated: 4 June 2026
+> Last updated: 10 June 2026
 
 ---
 
@@ -127,7 +127,9 @@ Request body:
 {
   "name": "Goa Trip",
   "description": "Beach vacation",
-  "is_public": true
+  "is_public": true,
+  "start_date": "2026-06-01",
+  "end_date": "2026-06-05"
 }
 ```
 
@@ -242,6 +244,19 @@ Success response `200`:
 ```
 
 ---
+
+### Get Invite Link
+
+`GET /api/trips/<trip_id>/invite/` 🔒
+
+Success response `200`:
+
+```json
+{
+  "invite_code": "GOA12345",
+  "invite_link": "tripshare://join/GOA12345"
+}
+```
 
 ### Get Trip Members
 
