@@ -13,7 +13,8 @@
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.mahiko.frontend"
     },
     "web": {
       "output": "static"
@@ -22,21 +23,19 @@
       "expo-router",
       "expo-image",
       "@maplibre/maplibre-react-native",
-      [
-        "expo-splash-screen",
-        {
-          "backgroundColor": "#208AEF",
-          "android": {
-            "imageWidth": 76
-          }
-        }
-      ],
       "expo-font",
       "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "56c8a69b-97a3-4c40-9908-bf33e3aaecd8"
+      }
+    },
+    "owner": "mahiko"
   }
 }
