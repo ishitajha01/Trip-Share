@@ -208,7 +208,7 @@ const handleGuestLogin = async () => {
             {/* Forgot password */}
             <Pressable
               style={styles.forgotWrapper}
-              onPress={() => {/* TODO: navigate to ForgotPassword */}}
+              onPress={() => navigation.navigate("ForgotPassword")}
               hitSlop={8}
             >
               <Text style={styles.forgotText}>Forgot Password?</Text>
