@@ -272,3 +272,57 @@ class ChangePasswordSerializer(serializers.Serializer):
                 "New password must be different from the current password."
             )
         return value
+    
+    # ---------------------------------------------------------------------------
+# ForgotPasswordSerializer
+# ---------------------------------------------------------------------------
+
+class ForgotPasswordSerializer(serializers.Serializer):
+    """
+    Validates a password-reset request.
+
+    For security reasons this serializer only validates
+    that the email is well-formed.
+
+    The view can decide whether to reveal account existence
+    or always return a generic success message.
+    """
+
+    email = serializers.EmailField(required=True)
+
+    def validate_email(self, value):
+        return value.strip().lower()
+    
+    # ---------------------------------------------------------------------------
+# ResetPasswordSerializer
+# ---------------------------------------------------------------------------
+
+class ResetPasswordSerializer(serializers.Serializer):
+    """
+    Validates a password reset submission.
+
+    Token verification is handled by the view.
+    """
+
+    token = serializers.CharField(required=True)
+
+    new_password = serializers.CharField(
+        required=True,
+        write_only=True,
+        validators=[validate_password],
+        style={"input_type": "password"},
+    )
+
+    confirm_password = serializers.CharField(
+        required=True,
+        write_only=True,
+        style={"input_type": "password"},
+    )
+
+    def validate(self, attrs):
+        if attrs["new_password"] != attrs["confirm_password"]:
+            raise serializers.ValidationError(
+                {"confirm_password": "Passwords do not match."}
+            )
+
+        return attrs

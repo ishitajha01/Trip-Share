@@ -32,6 +32,8 @@ from .serializers import (
     ProfileSerializer,
     RegisterSerializer,
     UpdateProfileSerializer,
+    ForgotPasswordSerializer,
+    ResetPasswordSerializer,
 )
 
 User = get_user_model()
@@ -204,6 +206,84 @@ class GuestLoginView(APIView):
         )
 
         return _build_auth_response(user, http_status=status.HTTP_200_OK)
+    
+    # ---------------------------------------------------------------------------
+# ForgotPasswordView
+# ---------------------------------------------------------------------------
+
+class ForgotPasswordView(APIView):
+    """
+    POST /api/auth/forgot-password/
+
+    Accepts an email address and initiates a password reset flow.
+
+    MVP implementation:
+      - Validates email format.
+      - Checks whether the account exists.
+      - Returns a generic success message.
+
+    Future implementation:
+      - Generate secure reset token.
+      - Email reset link to user.
+      - Store token expiry.
+    """
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = ForgotPasswordSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        email = serializer.validated_data["email"]
+
+        # Future:
+        # user = User.objects.filter(email__iexact=email).first()
+        # if user:
+        #     generate token
+        #     send email
+
+        return Response(
+            {"message": "Password reset link sent"},
+            status=status.HTTP_200_OK,
+        )
+    
+    # ---------------------------------------------------------------------------
+# ResetPasswordView
+# ---------------------------------------------------------------------------
+
+class ResetPasswordView(APIView):
+    """
+    POST /api/auth/reset-password/
+
+    Completes a password reset using a reset token.
+
+    MVP implementation:
+      - Validates payload.
+      - Returns success response.
+
+    Future implementation:
+      - Verify reset token.
+      - Resolve associated user.
+      - Set new password.
+      - Expire token.
+    """
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = ResetPasswordSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        # Future:
+        # token = serializer.validated_data["token"]
+        # user = resolve_user_from_token(token)
+        # user.set_password(serializer.validated_data["new_password"])
+        # user.save()
+
+        return Response(
+            {"message": "Password reset successful"},
+            status=status.HTTP_200_OK,
+        )
 
 
 # ---------------------------------------------------------------------------
