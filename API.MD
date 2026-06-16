@@ -1,12 +1,11 @@
 # TripShare API Documentation
 
 > Written by i4 — Backend Core  
-> Last updated: 10 June 2026
+> Last updated: 16 June 2026
 
 ---
 
 ## Base URL
-
 <http://127.0.0.1:8000/api/>
 
 ## Authentication
@@ -31,6 +30,7 @@ Request body:
   "username": "John Doe",
   "email": "john.doe@email.com",
   "password": "password123",
+  "confirm_password": "password123",
   "phone": "9876543210"
 }
 ```
@@ -40,7 +40,14 @@ Success response `201`:
 ```json
 {
   "access": "eyJ...",
-  "refresh": "eyJ..."
+  "refresh": "eyJ...",
+  "user": {
+    "id": 1,
+    "username": "John Doe",
+    "email": "john.doe@email.com",
+    "avatar": null,
+    "is_guest": false
+  }
 }
 ```
 
@@ -54,7 +61,7 @@ Request body:
 
 ```json
 {
-  "username": "John Doe",
+  "email": "john.doe@email.com",
   "password": "password123"
 }
 ```
@@ -64,7 +71,14 @@ Success response `200`:
 ```json
 {
   "access": "eyJ...",
-  "refresh": "eyJ..."
+  "refresh": "eyJ...",
+  "user": {
+    "id": 1,
+    "username": "John Doe",
+    "email": "john.doe@email.com",
+    "avatar": null,
+    "is_guest": false
+  }
 }
 ```
 
@@ -92,6 +106,206 @@ Success response `200`:
 
 ---
 
+### Logout
+
+`POST /api/auth/logout/` 🔒
+
+Request body:
+
+```json
+{
+  "refresh": "eyJ..."
+}
+```
+
+Success response `200`:
+
+```json
+{
+  "message": "Logout successful"
+}
+```
+
+---
+
+### Guest Login
+
+`POST /api/auth/guest/`
+
+Request body:
+
+```json
+{}
+```
+
+Success response `200`:
+
+```json
+{
+  "access": "eyJ...",
+  "refresh": "eyJ...",
+  "user": {
+    "id": 999,
+    "username": "Guest User",
+    "email": null,
+    "avatar": null,
+    "is_guest": true
+  }
+}
+```
+
+---
+
+### Forgot Password (Request Reset)
+
+`POST /api/auth/forgot-password/`
+
+Request body:
+
+```json
+{
+  "email": "john.doe@email.com"
+}
+```
+
+Success response `200`:
+
+```json
+{
+  "message": "Password reset link sent"
+}
+```
+
+---
+
+### Forgot Password (Confirm Reset)
+
+`POST /api/auth/reset-password/`
+
+Request body:
+
+```json
+{
+  "token": "abc123xyz",
+  "new_password": "newPassword123",
+  "confirm_password": "newPassword123"
+}
+```
+
+Success response `200`:
+
+```json
+{
+  "message": "Password reset successful"
+}
+```
+
+---
+
+## Profile Endpoints
+
+### Get Profile
+
+`GET /api/profile/me/` 🔒
+
+Success response `200`:
+
+```json
+{
+  "id": 1,
+  "username": "John Doe",
+  "email": "john.doe@email.com",
+  "avatar": null,
+  "is_guest": false,
+  "trips_created": 0,
+  "trips_joined": 0
+}
+```
+
+---
+
+### Update Username
+
+`PATCH /api/profile/me/` 🔒
+
+Request body:
+
+```json
+{
+  "username": "New Username"
+}
+```
+
+Success response `200`:
+
+```json
+{
+  "id": 1,
+  "username": "New Username",
+  "email": "john.doe@email.com",
+  "avatar": null
+}
+```
+
+---
+
+### Upload Avatar
+
+`PATCH /api/profile/avatar/` 🔒
+
+Multipart form data: `avatar=image.jpg`
+
+Success response `200`:
+
+```json
+{
+  "id": 1,
+  "username": "John Doe",
+  "email": "john.doe@email.com",
+  "avatar": "https://domain.com/media/avatar.jpg"
+}
+```
+
+---
+
+### Change Password
+
+`POST /api/profile/change-password/` 🔒
+
+Request body:
+
+```json
+{
+  "current_password": "oldPassword123",
+  "new_password": "newPassword123",
+  "confirm_password": "newPassword123"
+}
+```
+
+Success response `200`:
+
+```json
+{
+  "message": "Password updated successfully"
+}
+```
+
+---
+
+### Delete Profile
+
+`DELETE /api/profile/me/` 🔒
+
+Success response `200`:
+
+```json
+{
+  "message": "Account deleted successfully"
+}
+```
+
+---
+
 ## Trip Endpoints
 
 ### List All Trips
@@ -110,6 +324,8 @@ Success response `200`:
     "status": "active",
     "invite_code": "GOA12345",
     "owner": "John Doe",
+    "start_date": "2026-06-01",
+    "end_date": "2026-06-05",
     "created_at": "2026-05-20T10:00:00Z"
   }
 ]
@@ -161,6 +377,8 @@ Success response `200`:
   "status": "active",
   "invite_code": "GOA12345",
   "owner": "John Doe",
+  "start_date": "2026-06-01",
+  "end_date": "2026-06-05",
   "members": [
     {
       "username": "rahul",
@@ -258,6 +476,8 @@ Success response `200`:
 }
 ```
 
+---
+
 ### Get Trip Members
 
 `GET /api/trips/<trip_id>/members/` 🔒
@@ -292,8 +512,10 @@ ws://127.0.0.1:8000/ws/trip/<trip_id>/
 ```json
 {
   "type": "location_update",
+  "memberId": "user-uuid-here",
   "latitude": 15.2993,
-  "longitude": 74.1240
+  "longitude": 74.1240,
+  "accuracy": 10.5
 }
 ```
 
@@ -301,11 +523,11 @@ ws://127.0.0.1:8000/ws/trip/<trip_id>/
 
 ```json
 {
-  "type": "member_location",
-  "username": "rahul",
+  "type": "location_update",
+  "memberId": "user-uuid-here",
   "latitude": 15.2993,
   "longitude": 74.1240,
-  "timestamp": "2026-05-20T10:00:00Z"
+  "accuracy": 10.5
 }
 ```
 
@@ -339,21 +561,25 @@ ws://127.0.0.1:8000/ws/trip/<trip_id>/
 
 - Call `POST /api/auth/register/` on register form submit
 - Call `POST /api/auth/login/` on login form submit
+- Call `POST /api/auth/logout/` on logout
+- Call `POST /api/auth/guest/` for guest access
 - Save `access` token to AsyncStorage after login
 - Send token in every 🔒 request header
+- Call `GET /api/profile/me/` to load profile screen
 
 ### i2 — Trips
 
 - Call `GET /api/trips/` for home screen trip list
 - Call `POST /api/trips/` on create trip form submit
 - Call `POST /api/trips/join/` with invite code to join a trip
+- Call `GET /api/trips/<id>/invite/` to get shareable link
 - Call `POST /api/trips/<id>/end/` to end a trip
 
 ### i3 — Map & Real-Time
 
 - Connect to WebSocket at `ws://127.0.0.1:8000/ws/trip/<trip_id>/`
-- Emit `location_update` every N seconds with GPS coordinates
-- Listen for `member_location` events to update map markers
+- Emit `location_update` every 5 seconds with GPS coordinates
+- Listen for `location_update` events to update map markers
 - Listen for `member_status` to show online/offline indicators
 
 ### While backend is in progress
