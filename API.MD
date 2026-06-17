@@ -348,3 +348,69 @@ Point `api/client.js` base URL to mock server:
 
 Switch to real backend when ready:
 <http://127.0.0.1:8000/api/>
+
+
+---
+
+## Intern 3 — Map Screen Navigation Contract
+
+> Written by i3 — Map & Realtime  
+> Last updated: 16 June 2026
+
+### Navigating to MapScreen
+
+Any screen can navigate to the live map by calling:
+
+```js
+navigation.navigate('Map', { tripId: '<trip_id>' });
+```
+
+The `tripId` param is optional — if omitted, the screen falls back to `state.trips.currentTrip.id` from Redux, then to a dev fallback. But always pass it explicitly when you have it.
+
+### What MapScreen reads from Redux
+
+| Slice | Field | Used for |
+|---|---|---|
+| `state.trips.currentTrip` | `id`, `name`, `members` | Trip title, member roster |
+| `state.trips.currentTrip.members[]` | `id`, `username`, `is_online` | Member panel + markers |
+| `state.location.memberLocations` | `[userId].latitude/longitude` | Live marker positions |
+| `state.auth.token` | `token` | Will be used in Stage 5 for socket auth |
+
+### Member object shape expected from i2
+
+MapScreen reads `state.trips.currentTrip.members` and expects each member to have:
+
+```json
+{
+  "id": "user_123",
+  "username": "rahul",
+  "is_online": true,
+  "profile_picture": null
+}
+```
+
+> `profile_picture` is optional — initials are shown as fallback until i1/i4 add it to the API.
+
+### Socket events owned by i3 (Stage 5)
+
+These are the Socket.IO events i3 will emit and consume. Documented here so i4 can match the Django Channels consumer.
+
+**Emit on join:**
+```json
+{ "type": "join_trip_room", "room": "trip_<tripId>", "tripId": "<tripId>" }
+```
+
+**Emit location update (every ~5s):**
+```json
+{ "type": "location_update", "tripId": "<tripId>", "latitude": 17.3850, "longitude": 78.4867, "accuracy": 10.0, "recorded_at": "2026-06-16T10:00:00Z" }
+```
+
+**Listen for member location:**
+```json
+{ "type": "location_update", "tripId": "<tripId>", "userId": "user_123", "latitude": 17.3850, "longitude": 78.4867, "accuracy": 10.0, "recorded_at": "2026-06-16T10:00:00Z" }
+```
+
+**Listen for presence:**
+```json
+{ "type": "member_presence_update", "tripId": "<tripId>", "userId": "user_123", "is_online": true, "last_seen": "2026-06-16T10:00:00Z" }
+```

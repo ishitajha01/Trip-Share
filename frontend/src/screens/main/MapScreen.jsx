@@ -50,7 +50,7 @@ const OSM_STYLE_URL = {
   ],
 };
 
-const DEFAULT_COORDS = [78.4867, 17.3850];
+const DEFAULT_COORDS = [39.116901, -104.308726];
 const DEFAULT_ZOOM = 13;
 const TEMP_TRIP_ID = 'dev-trip-001';
 const SCREEN_HEIGHT = Dimensions.get('window').height;
