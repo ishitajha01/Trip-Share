@@ -68,3 +68,16 @@ export const logout = () => {
   clearCurrentUser();
   return { success: true };
 };
+
+export const changePassword = (userId, newPassword) => {
+  const user = mockUsers.find((u) => u.id === userId);
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  return {
+    ...user,
+    password: newPassword,
+  };
+};

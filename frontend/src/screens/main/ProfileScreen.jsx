@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import ScreenContainer from "../../components/layouts/ScreenContainer";
 import {
+  Alert,
   Animated,
   Pressable,
   SafeAreaView,
@@ -151,6 +152,36 @@ const currentUser = useSelector(
     // Prefer the root-level setter passed down from RootNavigator.
     // Falls back to resetting the navigation stack to Splash.
   };
+  const handleEditProfile = () => {
+  if (currentUser?.isGuest) {
+    Alert.alert(
+      "Guest Account",
+      "Create an account to edit your profile, save preferences, and manage account settings.",
+      [
+        {
+          text: "OK",
+          style: "default",
+        },
+      ]
+    );
+
+    return;
+  }
+
+  navigation.navigate("EditProfile");
+};
+
+const handleAccountSettings = () => {
+  if (currentUser?.isGuest) {
+    Alert.alert(
+      "Account Required",
+      "Create an account or sign in to access account settings."
+    );
+    return;
+  }
+
+  navigation.navigate("AccountSettings");
+};
 
   // ── Render ────────────────────────────────────────────────────────────────
 
@@ -183,7 +214,7 @@ const currentUser = useSelector(
             </Pressable>
 
             <Pressable
-              onPress={() => {/* TODO: edit profile */}}
+              onPress={handleEditProfile}
               style={styles.iconBtn}
               hitSlop={8}
               accessibilityLabel="Edit profile"
@@ -232,7 +263,7 @@ const currentUser = useSelector(
             icon="⚙️"
             label="Account Settings"
             showChevron
-            onPress={() => {/* TODO */}}
+            onPress={handleAccountSettings}
           />
           <ProfileRow
             icon="❓"

@@ -26,6 +26,13 @@ const authSlice = createSlice({
       state.error = null;
     },
 
+    updateProfile: (state, action) => {
+    state.user = {
+      ...state.user,
+      ...action.payload,
+       };
+    },
+
     setAuthError: (state, action) => {
       state.error = action.payload;
     },
@@ -53,6 +60,7 @@ export const {
   loginSuccess,
   registerSuccess,
   restoreSession,
+  updateProfile,
   setAuthError,
   clearAuthError,
   logout,
