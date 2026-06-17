@@ -1,16 +1,27 @@
 import { io } from 'socket.io-client';
 
-const SOCKET_URL = 'http://10.0.2.2:8000'; // Android emulator → localhost
+const SOCKET_URL = 'http://192.168.0.115:8000';// Android emulator → localhost
+
+// 🌟 UPDATED WITH YOUR MAC IP:
+export const API_URL = 'http://192.168.0.115:8000';
 
 let socket = null;
 
 export const connectSocket = (tripId, token) => {
+  // 🚨 CRITICAL DEFENSIVE GUARDRAIL
+  // Prevents eager tab mounting from spamming the network with uninitialized data
+  if (!tripId || tripId === 'undefined') {
+    console.warn('[Socket] Aborting connection: tripId is uninitialized or undefined.');
+    return null;
+  }
+
+  // If a valid socket connection already exists for this instance, reuse it
   if (socket?.connected) return socket;
 
   socket = io(SOCKET_URL, {
     transports: ['websocket'],
     auth: { token },
-    query: { tripId },
+    query: { tripId }, // Now guaranteed to be a valid identifier string
     reconnectionAttempts: 5,
     reconnectionDelay: 2000,
     timeout: 5000,
@@ -25,8 +36,7 @@ export const connectSocket = (tripId, token) => {
   });
 
   socket.on('connect_error', (err) => {
-    // Expected during Stage 1 — backend not ready yet
-    console.warn('[Socket] Connection error (backend not ready):', err.message);
+    console.warn('[Socket] Connection error:', err.message);
   });
 
   return socket;
