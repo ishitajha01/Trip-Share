@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { updateProfile } from "../../store/authSlice";
 import { saveAuthUser } from "../../services/auth/authStorage";
-//import * as ImagePicker from "expo-image-picker";
+import * as ImagePicker from "expo-image-picker";
 import { setAvatar } from "../../store/authSlice";
 import {
   Alert,
@@ -26,10 +26,6 @@ import { shadows }     from "../../theme/shadows";
 import { spacing }     from "../../theme/spacing";
 import { typography }  from "../../theme/typography";
 
-import avatar1 from "../../assets/avatars/cat.jpg";
-import avatar2 from "../../assets/avatars/cat2.jpeg";
-import avatar3 from "../../assets/avatars/cat3.jpg";
-import avatar4 from "../../assets/avatars/cat4.jpeg";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -37,12 +33,6 @@ const INPUT_HEIGHT  = 52;
 const AVATAR_SIZE   = 96;
 const FADE_DURATION = 300;
 
-const avatars = [
-  avatar1,
-  avatar2,
-  avatar3,
-  avatar4,
-];
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
@@ -118,22 +108,20 @@ function AvatarPicker({ initials, avatar, onCameraPress }) {
     <View style={styles.avatarWrapper}>
 
       {/* Avatar circle */}
-      <View style={styles.avatarCircle}>
-  {avatar ? (
+      {
+  avatar ? (
     <Image
-      source={avatar}
-      style={{
-        width: "100%",
-        height: "100%",
-        borderRadius: 48,
-      }}
+      source={{ uri: avatar }}
+      style={styles.avatarCircle}
     />
   ) : (
-    <Text style={styles.avatarInitials}>
-      {initials}
-    </Text>
-  )}
-</View>
+    <View style={styles.avatarCircle}>
+      <Text style={styles.avatarInitials}>
+        {initials}
+      </Text>
+    </View>
+  )
+}
 
       {/* Camera overlay button */}
       <Pressable
@@ -213,22 +201,37 @@ const [username, setUsername] = useState(
   const handleCancel = () => fadeOutThen(() => navigation.goBack());
 
   const handleCameraPress = async () => {
-  const randomAvatar =
-    avatars[Math.floor(Math.random() * avatars.length)];
+    const permission =
+  await ImagePicker.requestMediaLibraryPermissionsAsync();
 
-  dispatch(setAvatar(randomAvatar));
-
-  const updatedUser = {
-    ...user,
-    avatar: randomAvatar,
-  };
-
-  await saveAuthUser(updatedUser);
-
+if (!permission.granted) {
   Alert.alert(
-    "Success",
-    "Profile picture updated successfully."
+    "Permission Required",
+    "Please allow access to photos."
   );
+  return;
+}
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ImagePicker.MediaTypeOptions.Images,
+    allowsEditing: true,
+    aspect: [1, 1],
+    quality: 0.8,
+  });
+
+ if (result.canceled) {
+  return;
+}
+
+const imageUri = result.assets[0].uri;
+
+const updatedUser = {
+  ...user,
+  avatar: imageUri,
+};
+
+dispatch(updateProfile(updatedUser));
+
+await saveAuthUser(updatedUser);
 };
 
 

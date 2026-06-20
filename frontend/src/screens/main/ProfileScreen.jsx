@@ -231,7 +231,7 @@ const handleAccountSettings = () => {
               {
   currentUser?.avatar ? (
     <Image
-      source={currentUser.avatar}
+      source={{ uri: currentUser.avatar }}
       style={{
         width: 96,
         height: 96,
