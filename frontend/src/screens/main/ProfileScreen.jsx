@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Text,
   View,
+  Image,
 } from "react-native";
 
 import Avatar from "../../components/ui/Avatar";
@@ -226,15 +227,28 @@ const handleAccountSettings = () => {
           {/* Avatar + identity */}
           <View style={styles.identity}>
             <View style={styles.avatarRing}>
-              <Avatar
-                size="large"
-                initials={
-                  currentUser?.username
-                  ?.substring(0, 2)
-                  .toUpperCase() || "GU"
-                }
-                // uri={user.avatarUri}  ← swap in when ready
-              />
+
+              {
+  currentUser?.avatar ? (
+    <Image
+      source={currentUser.avatar}
+      style={{
+        width: 96,
+        height: 96,
+        borderRadius: 48,
+      }}
+    />
+  ) : (
+    <Avatar
+      size="large"
+      initials={
+        currentUser?.username
+          ?.substring(0, 2)
+          .toUpperCase() || "GU"
+      }
+    />
+  )
+}
             </View>
             <Text style={styles.userName}>{currentUser?.username || "Guest"}</Text>
             <Text style={styles.userEmail}>{currentUser?.email || "guest@example.com"}</Text>

@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { updateProfile } from "../../store/authSlice";
 import { saveAuthUser } from "../../services/auth/authStorage";
+//import * as ImagePicker from "expo-image-picker";
+import { setAvatar } from "../../store/authSlice";
 import {
   Alert,
   Animated,
@@ -13,6 +15,7 @@ import {
   Text,
   TextInput,
   View,
+  Image,
 } from "react-native";
 
 import Button          from "../../components/ui/Button";
@@ -23,11 +26,23 @@ import { shadows }     from "../../theme/shadows";
 import { spacing }     from "../../theme/spacing";
 import { typography }  from "../../theme/typography";
 
+import avatar1 from "../../assets/avatars/cat.jpg";
+import avatar2 from "../../assets/avatars/cat2.jpeg";
+import avatar3 from "../../assets/avatars/cat3.jpg";
+import avatar4 from "../../assets/avatars/cat4.jpeg";
+
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const INPUT_HEIGHT  = 52;
 const AVATAR_SIZE   = 96;
 const FADE_DURATION = 300;
+
+const avatars = [
+  avatar1,
+  avatar2,
+  avatar3,
+  avatar4,
+];
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
@@ -98,14 +113,27 @@ function EditableField({ label, value, onChangeText, placeholder, leftIcon }) {
  * Circular avatar with initials fallback and a camera-icon overlay
  * in the bottom-right corner. Avatar upload is a future feature.
  */
-function AvatarPicker({ initials, onCameraPress }) {
+function AvatarPicker({ initials, avatar, onCameraPress }) {
   return (
     <View style={styles.avatarWrapper}>
 
       {/* Avatar circle */}
       <View style={styles.avatarCircle}>
-        <Text style={styles.avatarInitials}>{initials}</Text>
-      </View>
+  {avatar ? (
+    <Image
+      source={avatar}
+      style={{
+        width: "100%",
+        height: "100%",
+        borderRadius: 48,
+      }}
+    />
+  ) : (
+    <Text style={styles.avatarInitials}>
+      {initials}
+    </Text>
+  )}
+</View>
 
       {/* Camera overlay button */}
       <Pressable
@@ -184,10 +212,25 @@ const [username, setUsername] = useState(
   const handleBack   = () => fadeOutThen(() => navigation.goBack());
   const handleCancel = () => fadeOutThen(() => navigation.goBack());
 
-  const handleCameraPress = () => {
-    // TODO: Implement avatar upload (image picker + PATCH /api/profile/me/)
-    Alert.alert("Coming Soon", "Avatar upload coming soon.");
+  const handleCameraPress = async () => {
+  const randomAvatar =
+    avatars[Math.floor(Math.random() * avatars.length)];
+
+  dispatch(setAvatar(randomAvatar));
+
+  const updatedUser = {
+    ...user,
+    avatar: randomAvatar,
   };
+
+  await saveAuthUser(updatedUser);
+
+  Alert.alert(
+    "Success",
+    "Profile picture updated successfully."
+  );
+};
+
 
   const handleSave = async () => {
   if (!username.trim()) {
@@ -259,8 +302,9 @@ await saveAuthUser(updatedUser);
             {/* ── Avatar picker ── */}
             <View style={styles.avatarSection}>
               <AvatarPicker
-                initials={initials}
-                onCameraPress={handleCameraPress}
+                initials={username.substring(0, 1)}
+  avatar={user?.avatar}
+  onCameraPress={handleCameraPress}
               />
             </View>
 

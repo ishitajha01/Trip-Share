@@ -32,6 +32,11 @@ const authSlice = createSlice({
       ...action.payload,
        };
     },
+    setAvatar: (state, action) => {
+  if (state.user) {
+    state.user.avatar = action.payload;
+  }
+},
 
     setAuthError: (state, action) => {
       state.error = action.payload;
@@ -61,6 +66,7 @@ export const {
   registerSuccess,
   restoreSession,
   updateProfile,
+  setAvatar,
   setAuthError,
   clearAuthError,
   logout,
