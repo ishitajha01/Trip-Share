@@ -31,10 +31,10 @@ export default function HomeScreen({ navigation }) {
       {/* TODO: Confirm nested navigator name with I4 before final integration */}
       <Button
         title="+ Create New Trip"
-        onPress={() => navigation.navigate('Trips', { 
+        onPress={() => navigation.navigate('Trips', {
           screen: 'CreateTrip',
-          initial: false 
-})}
+          initial: false
+        })}
       />
 
     </View>

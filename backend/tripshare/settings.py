@@ -114,3 +114,7 @@ USE_TZ = True
 
 # Static URL
 STATIC_URL = '/static/'
+
+# Media (user uploads)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'

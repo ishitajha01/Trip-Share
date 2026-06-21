@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Text,
   View,
+  Image,
 } from "react-native";
 
 import Avatar from "../../components/ui/Avatar";
@@ -130,9 +131,9 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
   const [showLogoutOverlay, setShowLogoutOverlay] = useState(false);
   const dispatch = useDispatch();
 
-const currentUser = useSelector(
-  (state) => state.auth.user
-);
+  const currentUser = useSelector(
+    (state) => state.auth.user
+  );
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
@@ -141,8 +142,8 @@ const currentUser = useSelector(
   };
 
   const handleLogout = () => {
-  setShowLogoutOverlay(true);
-};
+    setShowLogoutOverlay(true);
+  };
 
   const handleLogoutAnimationEnd = async () => {
     setShowLogoutOverlay(false);
@@ -153,43 +154,43 @@ const currentUser = useSelector(
     // Falls back to resetting the navigation stack to Splash.
   };
   const handleEditProfile = () => {
-  if (currentUser?.isGuest) {
-    Alert.alert(
-      "Guest Account",
-      "Create an account to edit your profile, save preferences, and manage account settings.",
-      [
-        {
-          text: "OK",
-          style: "default",
-        },
-      ]
-    );
+    if (currentUser?.isGuest) {
+      Alert.alert(
+        "Guest Account",
+        "Create an account to edit your profile, save preferences, and manage account settings.",
+        [
+          {
+            text: "OK",
+            style: "default",
+          },
+        ]
+      );
 
-    return;
-  }
+      return;
+    }
 
-  navigation.navigate("EditProfile");
-};
+    navigation.navigate("EditProfile");
+  };
 
-const handleAccountSettings = () => {
-  if (currentUser?.isGuest) {
-    Alert.alert(
-      "Account Required",
-      "Create an account or sign in to access account settings."
-    );
-    return;
-  }
+  const handleAccountSettings = () => {
+    if (currentUser?.isGuest) {
+      Alert.alert(
+        "Account Required",
+        "Create an account or sign in to access account settings."
+      );
+      return;
+    }
 
-  navigation.navigate("AccountSettings");
-};
+    navigation.navigate("AccountSettings");
+  };
 
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
     <ScreenContainer contentStyle={{
-    paddingTop: 0,
-    paddingHorizontal: 0,
-  }}>
+      paddingTop: 0,
+      paddingHorizontal: 0,
+    }}>
 
       {/* ── Scrollable body ── */}
       <ScrollView
@@ -226,15 +227,28 @@ const handleAccountSettings = () => {
           {/* Avatar + identity */}
           <View style={styles.identity}>
             <View style={styles.avatarRing}>
-              <Avatar
-                size="large"
-                initials={
-                  currentUser?.username
-                  ?.substring(0, 2)
-                  .toUpperCase() || "GU"
-                }
-                // uri={user.avatarUri}  ← swap in when ready
-              />
+
+              {
+                currentUser?.avatar ? (
+                  <Image
+                    source={{ uri: currentUser.avatar }}
+                    style={{
+                      width: 96,
+                      height: 96,
+                      borderRadius: 48,
+                    }}
+                  />
+                ) : (
+                  <Avatar
+                    size="large"
+                    initials={
+                      currentUser?.username
+                        ?.substring(0, 2)
+                        .toUpperCase() || "GU"
+                    }
+                  />
+                )
+              }
             </View>
             <Text style={styles.userName}>{currentUser?.username || "Guest"}</Text>
             <Text style={styles.userEmail}>{currentUser?.email || "guest@example.com"}</Text>
@@ -249,13 +263,13 @@ const handleAccountSettings = () => {
             icon="🗂️"
             label="Trips Created"
             value={currentUser?.tripsCreated ?? 0}
-            onPress={() => {/* TODO */}}
+            onPress={() => {/* TODO */ }}
           />
           <ProfileRow
             icon="👥"
             label="Trips Joined"
             value={currentUser?.tripsJoined ?? 0}
-            onPress={() => {/* TODO */}}
+            onPress={() => {/* TODO */ }}
           />
 
           {/* Navigation rows */}
@@ -269,13 +283,13 @@ const handleAccountSettings = () => {
             icon="❓"
             label="Help & Support"
             showChevron
-            onPress={() => {/* TODO */}}
+            onPress={() => {/* TODO */ }}
           />
           <ProfileRow
             icon="ℹ️"
             label="About Us"
             showChevron
-            onPress={() => {/* TODO */}}
+            onPress={() => {/* TODO */ }}
             isLast
           />
 

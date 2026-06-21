@@ -4,8 +4,8 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import SplashScreen from "../screens/auth/SplashScreen";
 import LoginScreen from "../screens/auth/LoginScreen";
 import RegisterScreen from "../screens/auth/RegisterScreen";
-import ForgotPasswordScreen      from "../screens/auth/ForgotPasswordScreen";
-import ResetPasswordScreen       from "../screens/auth/ResetPasswordScreen";
+import ForgotPasswordScreen from "../screens/auth/ForgotPasswordScreen";
+import ResetPasswordScreen from "../screens/auth/ResetPasswordScreen";
 import PasswordResetSuccessScreen from "../screens/auth/PasswordResetSuccessScreen";
 
 
@@ -35,21 +35,21 @@ export default function AuthNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen name="Login">
-  {(props) => (
-    <LoginScreen
-      {...props}
-    />
-  )}
-</Stack.Screen>
+        {(props) => (
+          <LoginScreen
+            {...props}
+          />
+        )}
+      </Stack.Screen>
       <Stack.Screen name="Register">
-  {(props) => (
-    <RegisterScreen
-      {...props}
-    />
-  )}
-</Stack.Screen>
+        {(props) => (
+          <RegisterScreen
+            {...props}
+          />
+        )}
+      </Stack.Screen>
 
-<Stack.Screen
+      <Stack.Screen
         name="ForgotPassword"
         component={ForgotPasswordScreen}
       />

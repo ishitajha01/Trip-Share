@@ -120,29 +120,29 @@ export default function LoginScreen({
   // ── Handlers ──────────────────────────────────────────────────────────────
 
   const handleLogin = async () => {
-  try {
-    setError("");
+    try {
+      setError("");
 
-    const user = await login(email, password);
+      const user = await login(email, password);
 
-    dispatch(loginSuccess(user));
+      dispatch(loginSuccess(user));
 
-    await saveAuthUser(user);
+      await saveAuthUser(user);
 
-  } catch (err) {
-    dispatch(setAuthError(err.message));
+    } catch (err) {
+      dispatch(setAuthError(err.message));
 
-    setError(err.message);
-  }
-};
+      setError(err.message);
+    }
+  };
 
-const handleGuestLogin = async () => {
-  const guestUser = await continueAsGuest();
+  const handleGuestLogin = async () => {
+    const guestUser = await continueAsGuest();
 
-  dispatch(loginSuccess(guestUser));
+    dispatch(loginSuccess(guestUser));
 
-  await saveAuthUser(guestUser);
-};
+    await saveAuthUser(guestUser);
+  };
 
   const handleSignUp = () => {
     navigation.navigate("Register");
@@ -216,11 +216,11 @@ const handleGuestLogin = async () => {
           </View>
 
           {/* ── Primary CTA ── */
-          error ? (
-  <Text style={styles.errorText}>
-    {error}
-  </Text>
-) : null
+            error ? (
+              <Text style={styles.errorText}>
+                {error}
+              </Text>
+            ) : null
           }
           <Button
             title="Login"
@@ -372,9 +372,9 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   errorText: {
-  color: "#FF3B30",
-  fontSize: typography.sizes.sm,
-  marginBottom: spacing.md,
-  textAlign: "center",
-},
+    color: "#FF3B30",
+    fontSize: typography.sizes.sm,
+    marginBottom: spacing.md,
+    textAlign: "center",
+  },
 });

@@ -8,6 +8,7 @@ export const GUEST_USER = {
   tripsCreated: 0,
   tripsJoined: 0,
   isGuest: true,
+  avatar: null,
 };
 
 export const mockUsers = [
@@ -19,5 +20,6 @@ export const mockUsers = [
     tripsCreated: 12,
     tripsJoined: 28,
     isGuest: false,
+    avatar: null,
   },
 ];

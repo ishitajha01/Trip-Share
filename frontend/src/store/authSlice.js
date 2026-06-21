@@ -27,10 +27,15 @@ const authSlice = createSlice({
     },
 
     updateProfile: (state, action) => {
-    state.user = {
-      ...state.user,
-      ...action.payload,
-       };
+      state.user = {
+        ...state.user,
+        ...action.payload,
+      };
+    },
+    setAvatar: (state, action) => {
+      if (state.user) {
+        state.user.avatar = action.payload;
+      }
     },
 
     setAuthError: (state, action) => {
@@ -52,7 +57,7 @@ const authSlice = createSlice({
       state.user = action.payload;
       state.isAuthenticated = true;
       state.error = null;
-},
+    },
   },
 });
 
@@ -61,6 +66,7 @@ export const {
   registerSuccess,
   restoreSession,
   updateProfile,
+  setAvatar,
   setAuthError,
   clearAuthError,
   logout,

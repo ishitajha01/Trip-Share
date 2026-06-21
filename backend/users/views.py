@@ -25,6 +25,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework.parsers import MultiPartParser, FormParser
 
 from .serializers import (
     ChangePasswordSerializer,
@@ -32,6 +33,7 @@ from .serializers import (
     ProfileSerializer,
     RegisterSerializer,
     UpdateProfileSerializer,
+    AvatarUploadSerializer,
     ForgotPasswordSerializer,
     ResetPasswordSerializer,
 )
@@ -321,7 +323,42 @@ class ProfileView(APIView):
         response_serializer = ProfileSerializer(user)
         return Response(response_serializer.data, status=status.HTTP_200_OK)
 
+class AvatarUploadView(APIView):
+    """
+    PATCH /api/profile/avatar/
 
+    Upload or replace the authenticated user's avatar.
+
+    Multipart form-data:
+
+        avatar=<image>
+
+    Returns updated profile data.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    parser_classes = [
+        MultiPartParser,
+        FormParser,
+    ]
+
+    def patch(self, request):
+        serializer = AvatarUploadSerializer(
+            instance=request.user,
+            data=request.data,
+            partial=True,
+        )
+
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(
+            ProfileSerializer(request.user).data,
+            status=status.HTTP_200_OK,
+        )
+    
+    
 # ---------------------------------------------------------------------------
 # ChangePasswordView
 # ---------------------------------------------------------------------------

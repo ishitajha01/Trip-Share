@@ -13,11 +13,11 @@ import {
 } from "react-native";
 
 import ScreenContainer from "../../components/layouts/ScreenContainer";
-import { colors }      from "../../theme/colors";
-import { radius }      from "../../theme/radius";
-import { shadows }     from "../../theme/shadows";
-import { spacing }     from "../../theme/spacing";
-import { typography }  from "../../theme/typography";
+import { colors } from "../../theme/colors";
+import { radius } from "../../theme/radius";
+import { shadows } from "../../theme/shadows";
+import { spacing } from "../../theme/spacing";
+import { typography } from "../../theme/typography";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -161,23 +161,23 @@ export default function AccountSettingsScreen({ navigation }) {
   // ── Notification preferences (local state only) ──────────────────────────
   // TODO: Persist to backend via PATCH /api/profile/notifications/
   //       and seed initial values from GET /api/profile/me/ on mount.
-  const [notifTripInvitations,    setNotifTripInvitations]    = useState(true);
-  const [notifTripUpdates,        setNotifTripUpdates]        = useState(true);
-  const [notifLocationAlerts,     setNotifLocationAlerts]     = useState(true);
-  const [notifPushNotifications,  setNotifPushNotifications]  = useState(true);
+  const [notifTripInvitations, setNotifTripInvitations] = useState(true);
+  const [notifTripUpdates, setNotifTripUpdates] = useState(true);
+  const [notifLocationAlerts, setNotifLocationAlerts] = useState(true);
+  const [notifPushNotifications, setNotifPushNotifications] = useState(true);
   const [notifEmailNotifications, setNotifEmailNotifications] = useState(true);
 
   // ── Privacy preferences (local state only) ────────────────────────────────
   // TODO: Persist to backend via PATCH /api/profile/privacy/
   //       and seed initial values from GET /api/profile/me/ on mount.
-  const [privacyProfileVisible,  setPrivacyProfileVisible]  = useState(true);
+  const [privacyProfileVisible, setPrivacyProfileVisible] = useState(true);
   const [privacyLocationSharing, setPrivacyLocationSharing] = useState(true);
 
   // ── Delete account modal ──────────────────────────────────────────────────
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
 
   // ── Fade animation — same pattern as ForgotPasswordScreen ────────────────
-  
+
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
@@ -197,8 +197,8 @@ export default function AccountSettingsScreen({ navigation }) {
   };
 
   // Delete Account — opens confirmation modal
-  const handleDeleteAccountPress   = () => setDeleteModalVisible(true);
-  const handleDeleteModalCancel    = () => setDeleteModalVisible(false);
+  const handleDeleteAccountPress = () => setDeleteModalVisible(true);
+  const handleDeleteModalCancel = () => setDeleteModalVisible(false);
 
   // Delete Account — confirm tap (stub)
   // TODO: Call DELETE /api/profile/me/ then dispatch logout() and
@@ -360,10 +360,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scroll: {
-    flexGrow:          1,
+    flexGrow: 1,
     paddingHorizontal: spacing.lg,
-    paddingTop:        spacing.xl,
-    paddingBottom:     spacing.xxxl,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.xxxl,
   },
 
   // ── Page header ───────────────────────────────────────────────────────────
@@ -371,48 +371,48 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xxl,
   },
   backBtn: {
-    alignSelf:    "flex-start",
+    alignSelf: "flex-start",
     marginBottom: spacing.lg,
   },
   backBtnText: {
-    fontSize:   typography.sizes.md,
+    fontSize: typography.sizes.md,
     fontWeight: typography.weights.medium,
-    color:      colors.primary,
+    color: colors.primary,
   },
   titleBlock: {
     gap: spacing.xs,
   },
   pageTitle: {
-    fontSize:      typography.sizes.xxxl,
-    fontWeight:    typography.weights.bold,
-    color:         colors.textPrimary,
+    fontSize: typography.sizes.xxxl,
+    fontWeight: typography.weights.bold,
+    color: colors.textPrimary,
     letterSpacing: -0.4,
   },
   pageSubtitle: {
-    fontSize:   typography.sizes.md,
+    fontSize: typography.sizes.md,
     fontWeight: typography.weights.regular,
-    color:      colors.textSecondary,
+    color: colors.textSecondary,
     lineHeight: typography.sizes.md * 1.5,
   },
 
   // ── Section card ──────────────────────────────────────────────────────────
   sectionCard: {
-    backgroundColor:   colors.surface,
-    borderRadius:      radius.xl,
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
     paddingHorizontal: spacing.lg,
-    paddingTop:        spacing.md,
-    paddingBottom:     spacing.xs,
-    marginBottom:      spacing.xl,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xs,
+    marginBottom: spacing.xl,
     ...shadows.md,
   },
   sectionTitle: {
-    fontSize:      typography.sizes.xs ?? 12,
-    fontWeight:    typography.weights.semibold,
-    color:         colors.textMuted,
+    fontSize: typography.sizes.xs ?? 12,
+    fontWeight: typography.weights.semibold,
+    color: colors.textMuted,
     textTransform: "uppercase",
     letterSpacing: 0.8,
-    marginBottom:  spacing.xs,
-    paddingTop:    spacing.xs,
+    marginBottom: spacing.xs,
+    paddingTop: spacing.xs,
   },
   sectionBody: {
     // Children render directly; border logic lives on each row
@@ -420,8 +420,8 @@ const styles = StyleSheet.create({
 
   // ── Shared row shell ──────────────────────────────────────────────────────
   row: {
-    flexDirection:  "row",
-    alignItems:     "center",
+    flexDirection: "row",
+    alignItems: "center",
     justifyContent: "space-between",
     paddingVertical: spacing.lg,
   },
@@ -434,19 +434,19 @@ const styles = StyleSheet.create({
   },
   rowLeft: {
     flexDirection: "row",
-    alignItems:    "center",
-    gap:           spacing.md,
-    flex:          1,
+    alignItems: "center",
+    gap: spacing.md,
+    flex: 1,
   },
   rowIcon: {
-    fontSize:  typography.sizes.lg,
-    width:     28,
+    fontSize: typography.sizes.lg,
+    width: 28,
     textAlign: "center",
   },
   rowLabel: {
-    fontSize:   typography.sizes.md,
+    fontSize: typography.sizes.md,
     fontWeight: typography.weights.medium,
-    color:      colors.textPrimary,
+    color: colors.textPrimary,
   },
   rowLabelDestructive: {
     color: colors.error ?? "#EF4444",
@@ -454,8 +454,8 @@ const styles = StyleSheet.create({
 
   // Chevron
   chevron: {
-    fontSize:   typography.sizes.xl,
-    color:      colors.textMuted,
+    fontSize: typography.sizes.xl,
+    color: colors.textMuted,
     lineHeight: typography.sizes.xl * 1.2,
   },
   chevronDestructive: {
@@ -464,64 +464,64 @@ const styles = StyleSheet.create({
 
   // ── Delete account modal ──────────────────────────────────────────────────
   modalBackdrop: {
-    flex:            1,
+    flex: 1,
     backgroundColor: "rgba(0, 0, 0, 0.55)",
-    alignItems:      "center",
-    justifyContent:  "center",
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: spacing.xl,
   },
   modalCard: {
     backgroundColor: colors.surface,
-    borderRadius:    radius.xl,
-    paddingVertical:   spacing.xxl,
+    borderRadius: radius.xl,
+    paddingVertical: spacing.xxl,
     paddingHorizontal: spacing.xl,
-    width:           "100%",
+    width: "100%",
     ...shadows.lg,
   },
   modalTitle: {
-    fontSize:     typography.sizes.xl,
-    fontWeight:   typography.weights.bold,
-    color:        colors.textPrimary,
-    textAlign:    "center",
+    fontSize: typography.sizes.xl,
+    fontWeight: typography.weights.bold,
+    color: colors.textPrimary,
+    textAlign: "center",
     marginBottom: spacing.sm,
   },
   modalMessage: {
-    fontSize:     typography.sizes.md,
-    fontWeight:   typography.weights.regular,
-    color:        colors.textSecondary,
-    textAlign:    "center",
-    lineHeight:   typography.sizes.md * 1.55,
+    fontSize: typography.sizes.md,
+    fontWeight: typography.weights.regular,
+    color: colors.textSecondary,
+    textAlign: "center",
+    lineHeight: typography.sizes.md * 1.55,
     marginBottom: spacing.xxl,
   },
   modalActions: {
     flexDirection: "row",
-    gap:           spacing.md,
+    gap: spacing.md,
   },
   modalBtn: {
-    flex:           1,
+    flex: 1,
     paddingVertical: spacing.md,
-    borderRadius:   radius.lg,
-    alignItems:     "center",
+    borderRadius: radius.lg,
+    alignItems: "center",
   },
   modalBtnPressed: {
     opacity: 0.65,
   },
   modalBtnCancel: {
     backgroundColor: colors.background ?? "#F5F5F5",
-    borderWidth:     1,
-    borderColor:     colors.border,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   modalBtnCancelText: {
-    fontSize:   typography.sizes.md,
+    fontSize: typography.sizes.md,
     fontWeight: typography.weights.semibold,
-    color:      colors.textSecondary,
+    color: colors.textSecondary,
   },
   modalBtnDelete: {
     backgroundColor: colors.error ?? "#EF4444",
   },
   modalBtnDeleteText: {
-    fontSize:   typography.sizes.md,
+    fontSize: typography.sizes.md,
     fontWeight: typography.weights.semibold,
-    color:      "#FFFFFF",
+    color: "#FFFFFF",
   },
 });

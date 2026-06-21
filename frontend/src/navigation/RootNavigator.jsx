@@ -19,22 +19,22 @@ export default function RootNavigator() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-  const restoreUser = async () => {
-    const user = await getAuthUser();
+    const restoreUser = async () => {
+      const user = await getAuthUser();
 
-    if (user) {
-      dispatch(restoreSession(user));
-    }
+      if (user) {
+        dispatch(restoreSession(user));
+      }
 
-    setLoading(false);
-  };
+      setLoading(false);
+    };
 
-  restoreUser();
-}, []);
+    restoreUser();
+  }, []);
 
   if (loading) {
-  return null;
-}
+    return null;
+  }
 
 
   return (
@@ -52,12 +52,12 @@ export default function RootNavigator() {
 
 const styles = StyleSheet.create({
   devToggle: {
-  position: "absolute",
-  top: 50,
-  left: 20,
-  right: 20,
-  zIndex: 999,
-},
+    position: "absolute",
+    top: 50,
+    left: 20,
+    right: 20,
+    zIndex: 999,
+  },
   devButton: {
     paddingVertical: 10,
     paddingHorizontal: 16,
@@ -70,6 +70,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   container: {
-  flex: 1,
-},
+    flex: 1,
+  },
 });

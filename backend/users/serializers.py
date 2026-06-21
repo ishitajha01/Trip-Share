@@ -221,6 +221,33 @@ class UpdateProfileSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("This username is already taken.")
 
         return value
+    
+class AvatarUploadSerializer(serializers.ModelSerializer):
+    """
+    Handles avatar uploads.
+
+    Accepts:
+      avatar=<image file>
+
+    Only image files are allowed.
+    """
+
+    class Meta:
+        model = User
+        fields = ("avatar",)
+
+    def validate_avatar(self, value):
+        if not value:
+            raise serializers.ValidationError(
+                "Please upload an image."
+            )
+
+        if not value.content_type.startswith("image/"):
+            raise serializers.ValidationError(
+                "Only image files are allowed."
+            )
+
+        return value
 
 
 # ---------------------------------------------------------------------------
@@ -326,3 +353,4 @@ class ResetPasswordSerializer(serializers.Serializer):
             )
 
         return attrs
+    
