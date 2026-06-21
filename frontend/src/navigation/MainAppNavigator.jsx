@@ -62,9 +62,9 @@ export default function MainAppNavigator({
       />
       <Tab.Screen name="Map" component={MapScreen} options={{ title: "Map" }} />
       <Tab.Screen
-  name="Profile"
-  component={ProfileNavigator}
-/>
+        name="Profile"
+        component={ProfileNavigator}
+      />
     </Tab.Navigator>
   );
 }

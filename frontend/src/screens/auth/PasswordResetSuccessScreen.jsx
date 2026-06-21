@@ -8,10 +8,10 @@ import {
 
 import Button from "../../components/ui/Button";
 import ScreenContainer from "../../components/layouts/ScreenContainer";
-import { colors }     from "../../theme/colors";
-import { radius }     from "../../theme/radius";
-import { shadows }    from "../../theme/shadows";
-import { spacing }    from "../../theme/spacing";
+import { colors } from "../../theme/colors";
+import { radius } from "../../theme/radius";
+import { shadows } from "../../theme/shadows";
+import { spacing } from "../../theme/spacing";
 import { typography } from "../../theme/typography";
 
 // ─── Screen ──────────────────────────────────────────────────────────────────
@@ -24,7 +24,7 @@ import { typography } from "../../theme/typography";
  */
 export default function PasswordResetSuccessScreen({ navigation }) {
   // ── Staggered fade + slide-up entrance ───────────────────────────────────
-  const fadeAnim      = useRef(new Animated.Value(0)).current;
+  const fadeAnim = useRef(new Animated.Value(0)).current;
   const translateAnim = useRef(new Animated.Value(24)).current;
 
   useEffect(() => {

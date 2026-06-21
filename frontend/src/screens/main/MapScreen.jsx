@@ -96,19 +96,19 @@ export default function MapScreen({ route, navigation }) {
   // Use real trip members if available, otherwise fall back to demo data
   const displayMembers = tripMembers
     ? tripMembers.map((m, i) => ({
-        id: String(m.id || i),
-        name: m.username || m.displayName || 'Member',
-        isOnline: m.is_online ?? false,
-        latitude: memberLocations[m.id]?.latitude ?? null,
-        longitude: memberLocations[m.id]?.longitude ?? null,
-      }))
+      id: String(m.id || i),
+      name: m.username || m.displayName || 'Member',
+      isOnline: m.is_online ?? false,
+      latitude: memberLocations[m.id]?.latitude ?? null,
+      longitude: memberLocations[m.id]?.longitude ?? null,
+    }))
     : DEMO_MEMBERS;
 
   // Trip ID: prefer route param, then Redux, then dev fallback
   const tripId = route?.params?.tripId || currentTrip?.id || TEMP_TRIP_ID;
   const tripName = currentTrip?.name || 'TripShare';
 
-const SHEET_PEEK = 80;
+  const SHEET_PEEK = 80;
   const SHEET_OPEN_HEIGHT = SCREEN_HEIGHT * 0.55;
 
   // Bottom sheet open/close
@@ -182,7 +182,7 @@ const SHEET_PEEK = 80;
     );
   }
 
-const onlineMembersCount = displayMembers.filter(m => m.isOnline).length + 1; // +1 for self
+  const onlineMembersCount = displayMembers.filter(m => m.isOnline).length + 1; // +1 for self
 
   // Bottom sheet: peeks 80px when closed, fully open when toggled
   const sheetTranslateY = sheetAnim.interpolate({
@@ -194,7 +194,7 @@ const onlineMembersCount = displayMembers.filter(m => m.isOnline).length + 1; //
     <View style={styles.container}>
       <StatusBar translucent backgroundColor="transparent" />
 
-    {/* ── Header ────────────────────────────────────────────────────────── */}
+      {/* ── Header ────────────────────────────────────────────────────────── */}
       <View style={styles.header}>
         {navigation && (
           <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
@@ -223,7 +223,7 @@ const onlineMembersCount = displayMembers.filter(m => m.isOnline).length + 1; //
         touchZoom={true}
         attribution={false}
         logo={false}
-        // NOTE: This map is fixed to vertical axis and won't allow pitch/rotation gestures.
+      // NOTE: This map is fixed to vertical axis and won't allow pitch/rotation gestures.
       >
         {/* Camera starts at the current location when available, otherwise it falls back to a default. */}
         <Camera
@@ -239,7 +239,7 @@ const onlineMembersCount = displayMembers.filter(m => m.isOnline).length + 1; //
         />
 
         {/* MapLibre has no PointAnnotation export in this version; use Marker instead */}
-      {mapReady && currentLocation && (
+        {mapReady && currentLocation && (
           <MapLibreGL.Marker
             id="current-user"
             lngLat={[currentLocation.longitude, currentLocation.latitude]}
@@ -251,7 +251,7 @@ const onlineMembersCount = displayMembers.filter(m => m.isOnline).length + 1; //
           </MapLibreGL.Marker>
         )}
 
-{mapReady && displayMembers.map((member, index) => {
+        {mapReady && displayMembers.map((member, index) => {
           // Only render marker if we have real coordinates
           if (!member.latitude || !member.longitude) return null;
           const color = AVATAR_COLORS[index % AVATAR_COLORS.length];
@@ -279,7 +279,7 @@ const onlineMembersCount = displayMembers.filter(m => m.isOnline).length + 1; //
             ))
         ────────────────────────────────────────────────────────────────── */}
       </MapView>
-{/* ── Zoom + Recenter Controls ─────────────────────────────────────── */}
+      {/* ── Zoom + Recenter Controls ─────────────────────────────────────── */}
       <View style={styles.zoomControls}>
         <TouchableOpacity style={styles.zoomBtn} onPress={handleZoomIn}>
           <Text style={styles.zoomText}>+</Text>

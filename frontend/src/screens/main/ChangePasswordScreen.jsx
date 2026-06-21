@@ -15,17 +15,17 @@ import {
   View,
 } from "react-native";
 
-import Button          from "../../components/ui/Button";
+import Button from "../../components/ui/Button";
 import ScreenContainer from "../../components/layouts/ScreenContainer";
-import { colors }      from "../../theme/colors";
-import { radius }      from "../../theme/radius";
-import { shadows }     from "../../theme/shadows";
-import { spacing }     from "../../theme/spacing";
-import { typography }  from "../../theme/typography";
+import { colors } from "../../theme/colors";
+import { radius } from "../../theme/radius";
+import { shadows } from "../../theme/shadows";
+import { spacing } from "../../theme/spacing";
+import { typography } from "../../theme/typography";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const INPUT_HEIGHT  = 52;
+const INPUT_HEIGHT = 52;
 const FADE_DURATION = 300;
 
 
@@ -150,19 +150,19 @@ function PasswordField({
  */
 export default function ChangePasswordScreen({ navigation }) {
 
-    const dispatch = useDispatch();
+  const dispatch = useDispatch();
 
-const currentUser = useSelector(
-  (state) => state.auth.user
-);
+  const currentUser = useSelector(
+    (state) => state.auth.user
+  );
 
   // ── Field state ───────────────────────────────────────────────────────────
   const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword,     setNewPassword]     = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
   // ── Validation errors (keyed by field) ────────────────────────────────────
-  const [errors,  setErrors]  = useState({});
+  const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
   // ── Fade animation — same pattern as AccountSettingsScreen ────────────────
@@ -170,16 +170,16 @@ const currentUser = useSelector(
 
   useEffect(() => {
     Animated.timing(fadeAnim, {
-      toValue:         1,
-      duration:        FADE_DURATION,
+      toValue: 1,
+      duration: FADE_DURATION,
       useNativeDriver: true,
     }).start();
   }, []);
 
   const fadeOutThen = (callback) => {
     Animated.timing(fadeAnim, {
-      toValue:         0,
-      duration:        250,
+      toValue: 0,
+      duration: 250,
       useNativeDriver: true,
     }).start(callback);
   };
@@ -207,8 +207,8 @@ const currentUser = useSelector(
     }
 
     if (currentPassword !== currentUser?.password) {
-  next.currentPassword = "Current password is incorrect.";
-}
+      next.currentPassword = "Current password is incorrect.";
+    }
 
     if (!newPassword) {
       next.newPassword = "New password is required.";
@@ -231,8 +231,8 @@ const currentUser = useSelector(
   // ── Handlers ──────────────────────────────────────────────────────────────
 
   const handleBack = () => {
-  navigation.goBack();
-};
+    navigation.goBack();
+  };
   /**
    * handleUpdatePassword
    *
@@ -262,11 +262,11 @@ const currentUser = useSelector(
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
       const updatedUser = changePassword(
-      currentUser.id,
-      newPassword
-    );
+        currentUser.id,
+        newPassword
+      );
 
-    dispatch(updateProfile(updatedUser));
+      dispatch(updateProfile(updatedUser));
 
 
       clearFields();
@@ -393,55 +393,55 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scroll: {
-    flexGrow:          1,
+    flexGrow: 1,
     paddingHorizontal: spacing.lg,
-    paddingTop:        spacing.xl,
-    paddingBottom:     spacing.xxxl,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.xxxl,
   },
 
   // ── Back button ───────────────────────────────────────────────────────────
   backBtn: {
-    alignSelf:    "flex-start",
+    alignSelf: "flex-start",
     marginBottom: spacing.xxl,
   },
   backBtnText: {
-    fontSize:   typography.sizes.md,
+    fontSize: typography.sizes.md,
     fontWeight: typography.weights.medium,
-    color:      colors.primary,
+    color: colors.primary,
   },
 
   // ── Page heading ──────────────────────────────────────────────────────────
   header: {
     marginBottom: spacing.xxl,
-    gap:          spacing.xs,
+    gap: spacing.xs,
   },
   heading: {
-    fontSize:      typography.sizes.xxxl,
-    fontWeight:    typography.weights.bold,
-    color:         colors.textPrimary,
+    fontSize: typography.sizes.xxxl,
+    fontWeight: typography.weights.bold,
+    color: colors.textPrimary,
     letterSpacing: -0.4,
   },
   subheading: {
-    fontSize:   typography.sizes.md,
+    fontSize: typography.sizes.md,
     fontWeight: typography.weights.regular,
-    color:      colors.textSecondary,
+    color: colors.textSecondary,
     lineHeight: typography.sizes.md * 1.5,
   },
 
   // ── Form card ─────────────────────────────────────────────────────────────
   card: {
-    backgroundColor:   colors.surface,
-    borderRadius:      radius.xl,
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
     paddingHorizontal: spacing.lg,
-    paddingTop:        spacing.lg,
-    paddingBottom:     spacing.xl,
-    marginBottom:      spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xl,
+    marginBottom: spacing.lg,
     ...shadows.md,
   },
   cardDivider: {
-    height:          1,
+    height: 1,
     backgroundColor: colors.border,
-    marginVertical:  spacing.lg,
+    marginVertical: spacing.lg,
   },
 
   // ── Field group ───────────────────────────────────────────────────────────
@@ -449,26 +449,26 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   fieldLabel: {
-    fontSize:     typography.sizes.sm,
-    fontWeight:   typography.weights.semibold,
-    color:        colors.textPrimary,
+    fontSize: typography.sizes.sm,
+    fontWeight: typography.weights.semibold,
+    color: colors.textPrimary,
     marginBottom: spacing.xs,
   },
   fieldError: {
-    fontSize:  typography.sizes.sm,
-    color:     colors.error ?? "#FF3B30",
+    fontSize: typography.sizes.sm,
+    color: colors.error ?? "#FF3B30",
     marginTop: spacing.xs,
   },
 
   // ── Input shell ───────────────────────────────────────────────────────────
   inputContainer: {
-    flexDirection:     "row",
-    alignItems:        "center",
-    height:            INPUT_HEIGHT,
-    backgroundColor:   colors.surface,
-    borderRadius:      radius.lg,
-    borderWidth:       1,
-    borderColor:       colors.border,
+    flexDirection: "row",
+    alignItems: "center",
+    height: INPUT_HEIGHT,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
     paddingHorizontal: spacing.md,
     ...shadows.sm,
   },
@@ -486,38 +486,38 @@ const styles = StyleSheet.create({
   },
   inputIcon: {
     fontSize: typography.sizes.md,
-    color:    colors.textMuted,
+    color: colors.textMuted,
   },
   inputField: {
-    flex:               1,
-    height:             INPUT_HEIGHT,
-    fontSize:           typography.sizes.md,
-    fontWeight:         typography.weights.regular,
-    color:              colors.textPrimary,
+    flex: 1,
+    height: INPUT_HEIGHT,
+    fontSize: typography.sizes.md,
+    fontWeight: typography.weights.regular,
+    color: colors.textPrimary,
     includeFontPadding: false,
   },
 
   // ── Password hint card ────────────────────────────────────────────────────
   hintCard: {
-    backgroundColor:   colors.background ?? "#F5F7FA",
-    borderRadius:      radius.lg,
-    borderWidth:       1,
-    borderColor:       colors.border,
+    backgroundColor: colors.background ?? "#F5F7FA",
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
     paddingHorizontal: spacing.lg,
-    paddingVertical:   spacing.md,
-    marginBottom:      spacing.xl,
-    gap:               spacing.xs,
+    paddingVertical: spacing.md,
+    marginBottom: spacing.xl,
+    gap: spacing.xs,
   },
   hintTitle: {
-    fontSize:     typography.sizes.sm,
-    fontWeight:   typography.weights.semibold,
-    color:        colors.textSecondary,
+    fontSize: typography.sizes.sm,
+    fontWeight: typography.weights.semibold,
+    color: colors.textSecondary,
     marginBottom: spacing.xs,
   },
   hintItem: {
-    fontSize:   typography.sizes.sm,
+    fontSize: typography.sizes.sm,
     fontWeight: typography.weights.regular,
-    color:      colors.textMuted,
+    color: colors.textMuted,
     lineHeight: typography.sizes.sm * 1.6,
   },
 });
