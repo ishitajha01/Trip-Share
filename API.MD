@@ -655,3 +655,11 @@ These are the Socket.IO events i3 will emit and consume. Documented here so i4 c
 ```json
 { "type": "member_presence_update", "tripId": "<tripId>", "userId": "user_123", "is_online": true, "last_seen": "2026-06-16T10:00:00Z" }
 ```
+
+---
+
+## ⚠️ Integration Note (i2 + i3 + i4)
+
+The `memberId` sent in socket `location_update` events must match the `id` field
+in the members array from `GET /api/trips/<trip_id>/`. 
+i3 uses this ID to match live locations to member markers on the map.
