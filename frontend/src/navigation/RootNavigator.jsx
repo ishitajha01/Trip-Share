@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { restoreSession } from "../store/authSlice";
-import { getAuthUser } from "../services/auth/authStorage";
+import { getAuthUser, saveAuthUser } from "../services/auth/authStorage";
+import { getProfile } from "../services/auth/authService";
 import { NavigationContainer } from "@react-navigation/native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -23,7 +24,18 @@ export default function RootNavigator() {
       const user = await getAuthUser();
 
       if (user) {
-        dispatch(restoreSession(user));
+        try {
+          //console.log("FETCHING PROFILE");
+          const profile = await getProfile();
+          //console.log("PROFILE:", profile);
+
+          await saveAuthUser(profile);
+
+          dispatch(restoreSession(profile));
+        } catch (error) {
+          //dispatch(restoreSession(user));
+          console.log("PROFILE ERROR:", error);
+        }
       }
 
       setLoading(false);

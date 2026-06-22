@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { updateProfile } from "../../store/authSlice";
-import { changePassword } from "../../mock/auth/mockAuthService";
+//import { updateProfile } from "../../store/authSlice";
+//import { changePassword } from "../../mock/auth/mockAuthService";
+import { changePassword } from "../../services/auth/authService";
 import {
   Alert,
   Animated,
@@ -152,9 +153,9 @@ export default function ChangePasswordScreen({ navigation }) {
 
   const dispatch = useDispatch();
 
-  const currentUser = useSelector(
+  /*const currentUser = useSelector(
     (state) => state.auth.user
-  );
+  );*/
 
   // ── Field state ───────────────────────────────────────────────────────────
   const [currentPassword, setCurrentPassword] = useState("");
@@ -206,9 +207,9 @@ export default function ChangePasswordScreen({ navigation }) {
       next.currentPassword = "Current password is required.";
     }
 
-    if (currentPassword !== currentUser?.password) {
+    /*if (currentPassword !== currentUser?.password) {
       next.currentPassword = "Current password is incorrect.";
-    }
+    }*/
 
     if (!newPassword) {
       next.newPassword = "New password is required.";
@@ -258,26 +259,27 @@ export default function ChangePasswordScreen({ navigation }) {
 
     setLoading(true);
     try {
-      // TODO: replace with real API call (see JSDoc above)
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      const updatedUser = changePassword(
-        currentUser.id,
-        newPassword
+      const response = await changePassword(
+        currentPassword,
+        newPassword,
+        confirmPassword
       );
-
-      dispatch(updateProfile(updatedUser));
-
 
       clearFields();
       setErrors({});
 
       Alert.alert(
         "Password Updated",
-        "Your password has been updated successfully.",
-        [{ text: "OK", onPress: () => navigation.goBack(), }],
+        response.message,
+        [
+          {
+            text: "OK",
+            onPress: () => navigation.goBack(),
+          },
+        ]
       );
-    } catch (err) {
+    }
+    catch (err) {
       // TODO: parse err.response.data and surface field-level messages,
       //       e.g. setErrors({ currentPassword: "Current password is incorrect." })
       Alert.alert(
