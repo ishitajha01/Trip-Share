@@ -28,6 +28,11 @@ import {
   startLocationTracking,
   stopLocationTracking,
 } from '../../services/locationService';
+import {
+  connectSocket,
+  disconnectSocket,
+  emitLocationUpdate,
+} from '../../services/socketService';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -123,7 +128,7 @@ export default function MapScreen({ route, navigation }) {
     setSheetOpen(!sheetOpen);
   };
 
-  // Boot: request permission + start tracking
+  // Boot: request permission + start tracking + connect socket
   useEffect(() => {
     initLocationService(dispatch);
     (async () => {
@@ -131,11 +136,15 @@ export default function MapScreen({ route, navigation }) {
       if (status !== 'granted') { setPermissionStatus('denied'); return; }
       setPermissionStatus('granted');
       await startLocationTracking(tripId);
+      connectSocket(tripId, null, dispatch);
     })();
-    return () => stopLocationTracking();
+    return () => {
+      stopLocationTracking();
+      disconnectSocket();
+    };
   }, []);
 
-  // ── FIX 1: Fly to current location the first time GPS resolves ────────────
+  // Fly to current location the first time GPS resolves
   const hasFlewToUser = useRef(false);
   useEffect(() => {
     if (currentLocation && mapReady && !hasFlewToUser.current) {
@@ -143,6 +152,16 @@ export default function MapScreen({ route, navigation }) {
       cameraRef.current?.flyTo({
         center: [currentLocation.longitude, currentLocation.latitude],
         duration: 800,
+      });
+    }
+
+    // Emit location to backend every time GPS updates
+    if (currentLocation) {
+      emitLocationUpdate(tripId, {
+        memberId: 'me', // Stage 5: replace with real user ID from state.auth.user.id
+        latitude: currentLocation.latitude,
+        longitude: currentLocation.longitude,
+        accuracy: currentLocation.accuracy,
       });
     }
   }, [currentLocation, mapReady]);
