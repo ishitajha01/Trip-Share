@@ -137,6 +137,7 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
     (state) => state.auth.user
   );
 
+
   // ── Handlers ──────────────────────────────────────────────────────────────
 
   const handleBack = () => {

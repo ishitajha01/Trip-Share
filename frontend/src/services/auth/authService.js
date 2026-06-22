@@ -159,7 +159,15 @@ export const guestLogin = async () => {
         throw new Error("Guest login failed");
     }
 
-    return data;
+    const normalizedData = {
+        ...data,
+        user: {
+            ...data.user,
+            isGuest: data.user?.is_guest,
+        },
+    };
+
+    return normalizedData;
 };
 
 export const refreshToken = async () => {
