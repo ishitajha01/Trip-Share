@@ -13,10 +13,10 @@ import {
 
 import Button from "../../components/ui/Button";
 import ScreenContainer from "../../components/layouts/ScreenContainer";
-import { colors }     from "../../theme/colors";
-import { radius }     from "../../theme/radius";
-import { shadows }    from "../../theme/shadows";
-import { spacing }    from "../../theme/spacing";
+import { colors } from "../../theme/colors";
+import { radius } from "../../theme/radius";
+import { shadows } from "../../theme/shadows";
+import { spacing } from "../../theme/spacing";
 import { typography } from "../../theme/typography";
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
@@ -73,9 +73,9 @@ function AuthInput({
  * No real API call yet — see handleSendResetLink TODO.
  */
 export default function ForgotPasswordScreen({ navigation }) {
-  const [email, setEmail]       = useState("");
-  const [error, setError]       = useState("");
-  const [loading, setLoading]   = useState(false);
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   // ── Fade-in on mount ──────────────────────────────────────────────────────
   const fadeAnim = useRef(new Animated.Value(0)).current;

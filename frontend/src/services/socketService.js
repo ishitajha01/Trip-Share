@@ -1,9 +1,15 @@
 import { io } from 'socket.io-client';
 
-const SOCKET_URL = 'http://192.168.0.115:8000';// Android emulator → localhost
+// src/services/socketService.js
 
-// 🌟 UPDATED WITH YOUR MAC IP:
-export const API_URL = 'http://192.168.0.115:8000';
+// 🛠️ Pulled directly from your local environment configuration
+const BASE_URL = process.env.EXPO_PUBLIC_BASE_URL;
+
+// Dynamic URL configuration targeting your laptop's local server layout
+const SOCKET_URL = BASE_URL;
+
+// HTTP REST API endpoint matching your server configuration
+export const API_URL = BASE_URL;
 
 let socket = null;
 

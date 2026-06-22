@@ -13,10 +13,10 @@ import {
 
 import Button from "../../components/ui/Button";
 import ScreenContainer from "../../components/layouts/ScreenContainer";
-import { colors }     from "../../theme/colors";
-import { radius }     from "../../theme/radius";
-import { shadows }    from "../../theme/shadows";
-import { spacing }    from "../../theme/spacing";
+import { colors } from "../../theme/colors";
+import { radius } from "../../theme/radius";
+import { shadows } from "../../theme/shadows";
+import { spacing } from "../../theme/spacing";
 import { typography } from "../../theme/typography";
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
@@ -81,12 +81,12 @@ function AuthInput({
 export default function ResetPasswordScreen({ navigation, route }) {
   const { email } = route.params ?? {};
 
-  const [newPassword, setNewPassword]         = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [newVisible, setNewVisible]           = useState(false);
-  const [confirmVisible, setConfirmVisible]   = useState(false);
-  const [errors, setErrors]                   = useState({});
-  const [loading, setLoading]                 = useState(false);
+  const [newVisible, setNewVisible] = useState(false);
+  const [confirmVisible, setConfirmVisible] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
 
   // ── Fade-in on mount ──────────────────────────────────────────────────────
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -110,10 +110,10 @@ export default function ResetPasswordScreen({ navigation, route }) {
   // ── Validation ────────────────────────────────────────────────────────────
   const validate = () => {
     const next = {};
-    if (!newPassword)                          next.newPassword = "New password is required.";
-    else if (newPassword.length < 6)           next.newPassword = "Password must be at least 6 characters.";
-    if (!confirmPassword)                      next.confirmPassword = "Please confirm your new password.";
-    else if (newPassword !== confirmPassword)  next.confirmPassword = "Passwords do not match.";
+    if (!newPassword) next.newPassword = "New password is required.";
+    else if (newPassword.length < 6) next.newPassword = "Password must be at least 6 characters.";
+    if (!confirmPassword) next.confirmPassword = "Please confirm your new password.";
+    else if (newPassword !== confirmPassword) next.confirmPassword = "Passwords do not match.";
     setErrors(next);
     return Object.keys(next).length === 0;
   };

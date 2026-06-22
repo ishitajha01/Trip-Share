@@ -1,10 +1,6 @@
 // src/api/client.js
 // Lightweight fetch-based API client for the Trip-Share mobile app.
-//
-// NOTE:
-//   Do not use 0.0.0.0 from the mobile app. The device/emulator needs the
-//   host machine LAN IP, which is currently configured as 192.168.0.115.
-
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL } from '../services/socketService';
 
 const DEFAULT_HEADERS = {
@@ -14,9 +10,7 @@ const DEFAULT_HEADERS = {
 
 const parseResponseBody = async (response) => {
   const text = await response.text();
-
   if (!text) return null;
-
   try {
     return JSON.parse(text);
   } catch {
@@ -30,9 +24,24 @@ const buildUrl = (path) => {
 };
 
 const request = async (method, path, body) => {
+  const headers = { ...DEFAULT_HEADERS };
+
+  try {
+    // 🛠️ FIX: Look directly at the token slot instead of checking inside the user profile object
+    const token = await AsyncStorage.getItem('@tripshare_access_token');
+    
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    } else {
+      console.log("[client.js] Request going out unauthenticated. No access token found.");
+    }
+  } catch (error) {
+    console.error('[API Client] Mobile local storage read exception:', error);
+  }
+
   const response = await fetch(buildUrl(path), {
     method,
-    headers: DEFAULT_HEADERS,
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 

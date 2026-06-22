@@ -27,7 +27,7 @@
 //
 //   MILESTONE 7 UPDATE — INVITE CARD WIRING:
 //   - displayInviteCode: resolves tripData.invite_code with 'ABCD1234' fallback.
-//   - inviteUrl: constructed as 'https://tripshare-api.com/invite/' + code.
+//   - inviteUrl: constructed as deep link 'tripshare://join?code=' + code.
 //   - handleCopyLink: writes inviteUrl to native clipboard via expo-clipboard,
 //     then shows a native Alert confirmation.
 //   - handleShareLink: triggers the platform share sheet via Share.share().
@@ -64,6 +64,7 @@ import {
   Share,   // ← Milestone 7: native platform share sheet
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard'; // ← Milestone 7: expo clipboard API
+import QRCode from 'react-native-qrcode-svg'; // ← Milestone 7: QR code generation
 
 // ── Milestone 3: Redux selector stub ─────────────────────────────────────────
 import { useSelector } from 'react-redux';
@@ -250,7 +251,7 @@ export default function TripDetailScreen({ route, navigation }) {
   // invite_code: read from live tripData first, fall back to fixture mock code.
   // inviteUrl: the full shareable web URL constructed from the resolved code.
   const displayInviteCode = tripData.invite_code || 'ABCD1234';
-  const inviteUrl         = 'https://tripshare-api.com/invite/' + displayInviteCode;
+  const inviteUrl         = `tripshare://join?code=${displayInviteCode}`;
 
   // ── Milestone 7: handleCopyLink ───────────────────────────────────────────
   // 1. Writes inviteUrl to the device native clipboard via expo-clipboard.
@@ -265,7 +266,7 @@ export default function TripDetailScreen({ route, navigation }) {
   // The `url` key is honoured on iOS; Android uses `message` as the share text.
   const handleShareLink = async () => {
     await Share.share({
-      message: 'Join my trip on TripShare! ' + inviteUrl,
+      message: `Join my trip on Trip-Share! Use invite code: ${displayInviteCode} or click: ${inviteUrl}`,
       url:     inviteUrl,
     });
   };
@@ -358,8 +359,8 @@ export default function TripDetailScreen({ route, navigation }) {
             {/* Link pill — Milestone 7: shows live invite code, icon copies link */}
             <View style={styles.linkPill}>
               <Text style={styles.linkPillText} numberOfLines={1}>
-                {/* Milestone 7: replaced placeholder '—' with resolved invite code */}
-                tripshare.app/join/{displayInviteCode}
+                {/* Deep link — matches tripshare://join?code=<INVITE_CODE> */}
+                tripshare://join?code={displayInviteCode}
               </Text>
               {/* Milestone 7: icon tap copies the full inviteUrl to clipboard */}
               <TouchableOpacity
@@ -434,12 +435,13 @@ export default function TripDetailScreen({ route, navigation }) {
         </View>
 
         {/* ── QR Invite Block ─────────────────────────────────────────────── */}
-        {/* TODO: Replace with QRCode from react-native-qrcode-svg            */}
-        {/* value={`tripshare://join/${tripData.invite_code}`}                */}
         <View style={[styles.card, styles.qrCard]}>
-          <View style={styles.qrBox}>
-            <Text style={styles.qrBoxText}>[ QR Code ]</Text>
-          </View>
+          <QRCode
+            value={inviteUrl}
+            size={180}
+            color="#111827"
+            backgroundColor="#FFFFFF"
+          />
           <Text style={styles.qrSubtext}>Scan to join this trip</Text>
         </View>
 

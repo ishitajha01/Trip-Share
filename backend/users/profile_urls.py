@@ -3,6 +3,7 @@ from django.urls import path
 from .views import (
     ProfileView,
     ChangePasswordView,
+    AvatarUploadView,
 )
 
 urlpatterns = [
@@ -11,4 +12,8 @@ urlpatterns = [
         "change-password/",
         ChangePasswordView.as_view(),
     ),
+    path(
+    "avatar/",
+    AvatarUploadView.as_view(),
+),
 ]

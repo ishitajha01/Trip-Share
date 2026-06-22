@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { updateProfile } from "../../store/authSlice";
 import { saveAuthUser } from "../../services/auth/authStorage";
+import * as ImagePicker from "expo-image-picker";
+import { setAvatar } from "../../store/authSlice";
 import {
   Alert,
   Animated,
@@ -13,21 +15,24 @@ import {
   Text,
   TextInput,
   View,
+  Image,
 } from "react-native";
 
-import Button          from "../../components/ui/Button";
+import Button from "../../components/ui/Button";
 import ScreenContainer from "../../components/layouts/ScreenContainer";
-import { colors }      from "../../theme/colors";
-import { radius }      from "../../theme/radius";
-import { shadows }     from "../../theme/shadows";
-import { spacing }     from "../../theme/spacing";
-import { typography }  from "../../theme/typography";
+import { colors } from "../../theme/colors";
+import { radius } from "../../theme/radius";
+import { shadows } from "../../theme/shadows";
+import { spacing } from "../../theme/spacing";
+import { typography } from "../../theme/typography";
+
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const INPUT_HEIGHT  = 52;
-const AVATAR_SIZE   = 96;
+const INPUT_HEIGHT = 52;
+const AVATAR_SIZE = 96;
 const FADE_DURATION = 300;
+
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
@@ -98,14 +103,25 @@ function EditableField({ label, value, onChangeText, placeholder, leftIcon }) {
  * Circular avatar with initials fallback and a camera-icon overlay
  * in the bottom-right corner. Avatar upload is a future feature.
  */
-function AvatarPicker({ initials, onCameraPress }) {
+function AvatarPicker({ initials, avatar, onCameraPress }) {
   return (
     <View style={styles.avatarWrapper}>
 
       {/* Avatar circle */}
-      <View style={styles.avatarCircle}>
-        <Text style={styles.avatarInitials}>{initials}</Text>
-      </View>
+      {
+        avatar ? (
+          <Image
+            source={{ uri: avatar }}
+            style={styles.avatarCircle}
+          />
+        ) : (
+          <View style={styles.avatarCircle}>
+            <Text style={styles.avatarInitials}>
+              {initials}
+            </Text>
+          </View>
+        )
+      }
 
       {/* Camera overlay button */}
       <Pressable
@@ -141,16 +157,16 @@ function AvatarPicker({ initials, onCameraPress }) {
  *       endpoint is integrated.
  */
 export default function EditProfileScreen({ navigation }) {
-  
-   const dispatch = useDispatch();
 
-const user = useSelector(
-  (state) => state.auth.user
-);
+  const dispatch = useDispatch();
 
-const [username, setUsername] = useState(
-  user?.username ?? ""
-); 
+  const user = useSelector(
+    (state) => state.auth.user
+  );
+
+  const [username, setUsername] = useState(
+    user?.username ?? ""
+  );
 
   // ── Derived display values ────────────────────────────────────────────────
   const initials = username
@@ -165,63 +181,93 @@ const [username, setUsername] = useState(
 
   useEffect(() => {
     Animated.timing(fadeAnim, {
-      toValue:         1,
-      duration:        FADE_DURATION,
+      toValue: 1,
+      duration: FADE_DURATION,
       useNativeDriver: true,
     }).start();
   }, []);
 
   const fadeOutThen = (callback) => {
     Animated.timing(fadeAnim, {
-      toValue:         0,
-      duration:        250,
+      toValue: 0,
+      duration: 250,
       useNativeDriver: true,
     }).start(callback);
   };
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
-  const handleBack   = () => fadeOutThen(() => navigation.goBack());
+  const handleBack = () => fadeOutThen(() => navigation.goBack());
   const handleCancel = () => fadeOutThen(() => navigation.goBack());
 
-  const handleCameraPress = () => {
-    // TODO: Implement avatar upload (image picker + PATCH /api/profile/me/)
-    Alert.alert("Coming Soon", "Avatar upload coming soon.");
+  const handleCameraPress = async () => {
+    const permission =
+      await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permission.granted) {
+      Alert.alert(
+        "Permission Required",
+        "Please allow access to photos."
+      );
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+
+    if (result.canceled) {
+      return;
+    }
+
+    const imageUri = result.assets[0].uri;
+
+    const updatedUser = {
+      ...user,
+      avatar: imageUri,
+    };
+
+    dispatch(updateProfile(updatedUser));
+
+    await saveAuthUser(updatedUser);
   };
 
+
   const handleSave = async () => {
-  if (!username.trim()) {
-    Alert.alert("Validation", "Username cannot be empty.");
-    return;
-  }
+    if (!username.trim()) {
+      Alert.alert("Validation", "Username cannot be empty.");
+      return;
+    }
 
-  try {
-    const updatedUser = {
-  ...user,
-  username: username.trim(),
-};
+    try {
+      const updatedUser = {
+        ...user,
+        username: username.trim(),
+      };
 
-dispatch(
-  updateProfile({
-    username: username.trim(),
-  })
-);
+      dispatch(
+        updateProfile({
+          username: username.trim(),
+        })
+      );
 
-await saveAuthUser(updatedUser);
+      await saveAuthUser(updatedUser);
 
-    Alert.alert(
-      "Success",
-      "Profile updated successfully."
-    );
+      Alert.alert(
+        "Success",
+        "Profile updated successfully."
+      );
 
-    fadeOutThen(() => navigation.goBack());
-  } catch (error) {
-    Alert.alert(
-      "Error",
-      "Unable to update profile."
-    );
-  }
-};
+      fadeOutThen(() => navigation.goBack());
+    } catch (error) {
+      Alert.alert(
+        "Error",
+        "Unable to update profile."
+      );
+    }
+  };
 
   // ── Render ────────────────────────────────────────────────────────────────
 
@@ -259,7 +305,8 @@ await saveAuthUser(updatedUser);
             {/* ── Avatar picker ── */}
             <View style={styles.avatarSection}>
               <AvatarPicker
-                initials={initials}
+                initials={username.substring(0, 1)}
+                avatar={user?.avatar}
                 onCameraPress={handleCameraPress}
               />
             </View>
@@ -328,19 +375,19 @@ const styles = StyleSheet.create({
   scroll: {
     flexGrow: 1,
     paddingHorizontal: spacing.lg,
-    paddingTop:        spacing.xl,
-    paddingBottom:     spacing.xxxl,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.xxxl,
   },
 
   // ── Back button ───────────────────────────────────────────────────────────
   backBtn: {
-    alignSelf:    "flex-start",
+    alignSelf: "flex-start",
     marginBottom: spacing.xxl,
   },
   backBtnText: {
-    fontSize:   typography.sizes.md,
+    fontSize: typography.sizes.md,
     fontWeight: typography.weights.medium,
-    color:      colors.primary,
+    color: colors.primary,
   },
 
   // ── Heading ───────────────────────────────────────────────────────────────
@@ -348,57 +395,57 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xxl,
   },
   heading: {
-    fontSize:     typography.sizes.xxxl,
-    fontWeight:   typography.weights.bold,
-    color:        colors.textPrimary,
+    fontSize: typography.sizes.xxxl,
+    fontWeight: typography.weights.bold,
+    color: colors.textPrimary,
     letterSpacing: -0.4,
     marginBottom: spacing.xs,
   },
   subheading: {
-    fontSize:   typography.sizes.md,
+    fontSize: typography.sizes.md,
     fontWeight: typography.weights.regular,
-    color:      colors.textSecondary,
+    color: colors.textSecondary,
     lineHeight: typography.sizes.md * 1.5,
   },
 
   // ── Avatar ────────────────────────────────────────────────────────────────
   avatarSection: {
-    alignItems:    "center",
-    marginBottom:  spacing.xxl,
+    alignItems: "center",
+    marginBottom: spacing.xxl,
   },
   avatarWrapper: {
     position: "relative",
-    width:    AVATAR_SIZE,
-    height:   AVATAR_SIZE,
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
   },
   avatarCircle: {
-    width:           AVATAR_SIZE,
-    height:          AVATAR_SIZE,
-    borderRadius:    AVATAR_SIZE / 2,
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: AVATAR_SIZE / 2,
     backgroundColor: colors.primary,
-    alignItems:      "center",
-    justifyContent:  "center",
+    alignItems: "center",
+    justifyContent: "center",
     ...shadows.md,
   },
   avatarInitials: {
-    fontSize:   typography.sizes.xxl,
+    fontSize: typography.sizes.xxl,
     fontWeight: typography.weights.bold,
-    color:      "#FFFFFF",
+    color: "#FFFFFF",
     letterSpacing: 1,
   },
   // Camera button — bottom-right overlay
   cameraBtn: {
-    position:        "absolute",
-    bottom:          0,
-    right:           0,
-    width:           32,
-    height:          32,
-    borderRadius:    16,
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: colors.surface,
-    borderWidth:     2,
-    borderColor:     colors.primary,
-    alignItems:      "center",
-    justifyContent:  "center",
+    borderWidth: 2,
+    borderColor: colors.primary,
+    alignItems: "center",
+    justifyContent: "center",
     ...shadows.sm,
   },
   cameraBtnPressed: {
@@ -411,18 +458,18 @@ const styles = StyleSheet.create({
 
   // ── Card ──────────────────────────────────────────────────────────────────
   card: {
-    backgroundColor:  colors.surface,
-    borderRadius:     radius.xl,
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
     paddingHorizontal: spacing.lg,
-    paddingTop:       spacing.lg,
-    paddingBottom:    spacing.xl,
-    marginBottom:     spacing.xl,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xl,
+    marginBottom: spacing.xl,
     ...shadows.md,
   },
   cardDivider: {
-    height:           1,
-    backgroundColor:  colors.border,
-    marginVertical:   spacing.lg,
+    height: 1,
+    backgroundColor: colors.border,
+    marginVertical: spacing.lg,
   },
 
   // ── Field group ───────────────────────────────────────────────────────────
@@ -430,26 +477,26 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   fieldLabel: {
-    fontSize:     typography.sizes.sm,
-    fontWeight:   typography.weights.semibold,
-    color:        colors.textPrimary,
+    fontSize: typography.sizes.sm,
+    fontWeight: typography.weights.semibold,
+    color: colors.textPrimary,
     marginBottom: spacing.xs,
   },
   fieldHint: {
     fontSize: typography.sizes.xs ?? 12,
-    color:    colors.textMuted,
+    color: colors.textMuted,
     marginTop: spacing.xs,
   },
 
   // ── Shared input shell ────────────────────────────────────────────────────
   inputContainer: {
-    flexDirection:   "row",
-    alignItems:      "center",
-    height:          INPUT_HEIGHT,
+    flexDirection: "row",
+    alignItems: "center",
+    height: INPUT_HEIGHT,
     backgroundColor: colors.surface,
-    borderRadius:    radius.lg,
-    borderWidth:     1,
-    borderColor:     colors.border,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
     paddingHorizontal: spacing.md,
     ...shadows.sm,
   },
@@ -458,8 +505,8 @@ const styles = StyleSheet.create({
   },
   inputContainerDisabled: {
     backgroundColor: colors.background ?? "#F5F5F5",
-    borderColor:     colors.border,
-    opacity:         0.75,
+    borderColor: colors.border,
+    opacity: 0.75,
   },
   inputIconLeft: {
     marginRight: spacing.sm,
@@ -469,25 +516,25 @@ const styles = StyleSheet.create({
   },
   inputIcon: {
     fontSize: typography.sizes.md,
-    color:    colors.textMuted,
+    color: colors.textMuted,
   },
   lockIcon: {
     fontSize: typography.sizes.sm,
-    color:    colors.textMuted,
+    color: colors.textMuted,
   },
   inputField: {
-    flex:               1,
-    height:             INPUT_HEIGHT,
-    fontSize:           typography.sizes.md,
-    fontWeight:         typography.weights.regular,
-    color:              colors.textPrimary,
+    flex: 1,
+    height: INPUT_HEIGHT,
+    fontSize: typography.sizes.md,
+    fontWeight: typography.weights.regular,
+    color: colors.textPrimary,
     includeFontPadding: false,
   },
   readOnlyText: {
-    flex:       1,
-    fontSize:   typography.sizes.md,
+    flex: 1,
+    fontSize: typography.sizes.md,
     fontWeight: typography.weights.regular,
-    color:      colors.textMuted,
+    color: colors.textMuted,
   },
 
   // ── Actions ───────────────────────────────────────────────────────────────
@@ -499,8 +546,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   cancelBtnText: {
-    fontSize:   typography.sizes.md,
+    fontSize: typography.sizes.md,
     fontWeight: typography.weights.medium,
-    color:      colors.textSecondary,
+    color: colors.textSecondary,
   },
 });

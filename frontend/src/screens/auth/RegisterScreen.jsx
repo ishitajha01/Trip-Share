@@ -109,12 +109,12 @@ function EyeToggle({ visible, onToggle }) {
  * @param {object} navigation - React Navigation prop
  */
 export default function RegisterScreen({ navigation, setIsLoggedIn, }) {
-  const [username, setUsername]               = useState("");
-  const [email, setEmail]                     = useState("");
-  const [password, setPassword]               = useState("");
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
-  const [confirmVisible, setConfirmVisible]   = useState(false);
+  const [confirmVisible, setConfirmVisible] = useState(false);
   const [error, setError] = useState("");
   const dispatch = useDispatch();
 
@@ -125,28 +125,28 @@ export default function RegisterScreen({ navigation, setIsLoggedIn, }) {
   };
 
   const handleRegister = async () => {
-  try {
-    if (password !== confirmPassword) {
-      setError("Passwords do not match");
-      return;
+    try {
+      if (password !== confirmPassword) {
+        setError("Passwords do not match");
+        return;
+      }
+
+      const user = await register({
+        username,
+        email,
+        password,
+      });
+
+      dispatch(registerSuccess(user));
+
+      await saveAuthUser(user);
+
+    } catch (err) {
+      dispatch(setAuthError(err.message));
+
+      setError(err.message);
     }
-
-    const user = await register({
-      username,
-      email,
-      password,
-    });
-
-    dispatch(registerSuccess(user));
-
-    await saveAuthUser(user);
-
-  } catch (err) {
-    dispatch(setAuthError(err.message));
-
-    setError(err.message);
-  }
-};
+  };
 
   const handleLoginNav = () => {
     navigation.navigate("Login");
@@ -257,11 +257,11 @@ export default function RegisterScreen({ navigation, setIsLoggedIn, }) {
           </View>
 
           {/* ── Register CTA ── */
-          error ? (
-  <Text style={styles.errorText}>
-    {error}
-  </Text>
-) : null
+            error ? (
+              <Text style={styles.errorText}>
+                {error}
+              </Text>
+            ) : null
           }
           <Button
             title="Create Account"
@@ -395,9 +395,9 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   errorText: {
-  color: "#FF3B30",
-  fontSize: typography.sizes.sm,
-  marginBottom: spacing.md,
-  textAlign: "center",
-},
+    color: "#FF3B30",
+    fontSize: typography.sizes.sm,
+    marginBottom: spacing.md,
+    textAlign: "center",
+  },
 });

@@ -1,5 +1,19 @@
-backend/.env
+# OS generated files
 .DS_Store
+Thumbs.db
+
+# Backend Environment Variables (Crucial for security)
+backend/.env
+.env
+.env.local
+
+# Python compiled bytecode
 __pycache__/
 *.pyc
-.DS_Store
+*.pyo
+*.pyd
+
+# Python Virtual Environments
+venv/
+env/
+ENV/
