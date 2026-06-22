@@ -22,6 +22,7 @@ import { typography } from "../../theme/typography";
 import { useSelector, useDispatch } from "react-redux";
 import { logout } from "../../store/authSlice";
 import { clearAuthUser } from "../../services/auth/authStorage";
+import { logoutUser } from "../../services/auth/authService";
 
 // ─── Mock data ────────────────────────────────────────────────────────────────
 // Replace with real user data / store selectors when backend is ready.
@@ -146,9 +147,18 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
   };
 
   const handleLogoutAnimationEnd = async () => {
-    setShowLogoutOverlay(false);
-    await clearAuthUser();
-    dispatch(logout());
+    try {
+      setShowLogoutOverlay(false);
+
+      await logoutUser();
+
+      dispatch(logout());
+    } catch (error) {
+      Alert.alert(
+        "Logout Failed",
+        error.message
+      );
+    }
 
     // Prefer the root-level setter passed down from RootNavigator.
     // Falls back to resetting the navigation stack to Splash.

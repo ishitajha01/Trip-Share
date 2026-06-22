@@ -1,6 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const AUTH_USER_KEY = "@tripshare_user";
+const ACCESS_TOKEN_KEY = "@tripshare_access_token";
+const REFRESH_TOKEN_KEY = "@tripshare_refresh_token";
 
 export const saveAuthUser = async (user) => {
   try {
@@ -30,4 +32,30 @@ export const clearAuthUser = async () => {
   } catch (error) {
     console.error("Failed to clear user:", error);
   }
+};
+
+export const saveTokens = async (access, refresh) => {
+  try {
+    await AsyncStorage.multiSet([
+      [ACCESS_TOKEN_KEY, access],
+      [REFRESH_TOKEN_KEY, refresh],
+    ]);
+  } catch (error) {
+    console.error("Failed to save tokens:", error);
+  }
+};
+
+export const getAccessToken = async () => {
+  return AsyncStorage.getItem(ACCESS_TOKEN_KEY);
+};
+
+export const getRefreshToken = async () => {
+  return AsyncStorage.getItem(REFRESH_TOKEN_KEY);
+};
+
+export const clearTokens = async () => {
+  await AsyncStorage.multiRemove([
+    ACCESS_TOKEN_KEY,
+    REFRESH_TOKEN_KEY,
+  ]);
 };

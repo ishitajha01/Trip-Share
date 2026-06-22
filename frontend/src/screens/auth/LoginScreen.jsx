@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { login } from "../../services/auth/authService";
 import { continueAsGuest } from "../../mock/auth/mockGuestService";
-import { saveAuthUser } from "../../services/auth/authStorage";
+import { saveAuthUser, saveTokens } from "../../services/auth/authStorage";
 import ScreenContainer from "../../components/layouts/ScreenContainer";
 import {
   KeyboardAvoidingView,
@@ -123,11 +123,16 @@ export default function LoginScreen({
     try {
       setError("");
 
-      const user = await login(email, password);
+      const data = await login(email, password);
 
-      dispatch(loginSuccess(user));
+      await saveTokens(
+        data.access,
+        data.refresh
+      );
 
-      await saveAuthUser(user);
+      await saveAuthUser(data.user);
+
+      dispatch(loginSuccess(data.user));
 
     } catch (err) {
       dispatch(setAuthError(err.message));

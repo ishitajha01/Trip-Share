@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { register } from "../../services/auth/authService";
-import { saveAuthUser } from "../../services/auth/authStorage";
+import { saveAuthUser, saveTokens } from "../../services/auth/authStorage";
 import ScreenContainer from "../../components/layouts/ScreenContainer";
 import {
   KeyboardAvoidingView,
@@ -17,7 +17,7 @@ import {
 import { useDispatch } from "react-redux";
 
 import {
-  registerSuccess,
+  loginSuccess,
   setAuthError,
 } from "../../store/authSlice";
 
@@ -126,20 +126,28 @@ export default function RegisterScreen({ navigation, setIsLoggedIn, }) {
 
   const handleRegister = async () => {
     try {
+      setError("");
+
       if (password !== confirmPassword) {
         setError("Passwords do not match");
         return;
       }
 
-      const user = await register({
+      const data = await register(
         username,
         email,
         password,
-      });
+        confirmPassword
+      );
 
-      dispatch(registerSuccess(user));
+      await saveTokens(
+        data.access,
+        data.refresh
+      );
 
-      await saveAuthUser(user);
+      await saveAuthUser(data.user);
+
+      dispatch(loginSuccess(data.user));
 
     } catch (err) {
       dispatch(setAuthError(err.message));
