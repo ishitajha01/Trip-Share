@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { login } from "../../services/auth/authService";
-import { continueAsGuest } from "../../mock/auth/mockGuestService";
+import { login, guestLogin } from "../../services/auth/authService";
+//import { continueAsGuest } from "../../mock/auth/mockGuestService";
 import { saveAuthUser, saveTokens } from "../../services/auth/authStorage";
 import ScreenContainer from "../../components/layouts/ScreenContainer";
 import {
@@ -142,11 +142,20 @@ export default function LoginScreen({
   };
 
   const handleGuestLogin = async () => {
-    const guestUser = await continueAsGuest();
+    try {
+      const data = await guestLogin();
 
-    dispatch(loginSuccess(guestUser));
+      await saveTokens(
+        data.access,
+        data.refresh
+      );
 
-    await saveAuthUser(guestUser);
+      await saveAuthUser(data.user);
+
+      dispatch(loginSuccess(data.user));
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   const handleSignUp = () => {

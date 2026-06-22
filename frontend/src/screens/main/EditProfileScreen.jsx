@@ -2,8 +2,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { updateProfile } from "../../store/authSlice";
 import { saveAuthUser } from "../../services/auth/authStorage";
+import { updateUsername } from "../../services/auth/authService";
 import * as ImagePicker from "expo-image-picker";
 import { setAvatar } from "../../store/authSlice";
+import { uploadAvatar } from "../../services/auth/authService";
+import { SERVER_URL } from "../../services/auth/authService";
 import {
   Alert,
   Animated,
@@ -104,6 +107,13 @@ function EditableField({ label, value, onChangeText, placeholder, leftIcon }) {
  * in the bottom-right corner. Avatar upload is a future feature.
  */
 function AvatarPicker({ initials, avatar, onCameraPress }) {
+  console.log("AVATAR PROP:", avatar);
+  console.log(
+    "FULL AVATAR URL:",
+    avatar?.startsWith("/media")
+      ? `${SERVER_URL}${avatar}`
+      : avatar
+  );
   return (
     <View style={styles.avatarWrapper}>
 
@@ -111,7 +121,11 @@ function AvatarPicker({ initials, avatar, onCameraPress }) {
       {
         avatar ? (
           <Image
-            source={{ uri: avatar }}
+            source={{
+              uri: avatar?.startsWith("/media")
+                ? `${SERVER_URL}${avatar}`
+                : avatar,
+            }}
             style={styles.avatarCircle}
           />
         ) : (
@@ -224,47 +238,62 @@ export default function EditProfileScreen({ navigation }) {
 
     const imageUri = result.assets[0].uri;
 
-    const updatedUser = {
-      ...user,
-      avatar: imageUri,
-    };
+    try {
+      const updatedUser =
+        await uploadAvatar(imageUri);
 
-    dispatch(updateProfile(updatedUser));
+      dispatch(
+        updateProfile(updatedUser)
+      );
 
-    await saveAuthUser(updatedUser);
+      await saveAuthUser(updatedUser);
+
+    } catch (err) {
+      Alert.alert(
+        "Upload Failed",
+        err.message
+      );
+    }
   };
 
 
   const handleSave = async () => {
     if (!username.trim()) {
-      Alert.alert("Validation", "Username cannot be empty.");
+      Alert.alert(
+        "Validation",
+        "Username cannot be empty."
+      );
       return;
     }
 
     try {
-      const updatedUser = {
-        ...user,
-        username: username.trim(),
-      };
+      const updatedUser =
+        await updateUsername(
+          username.trim()
+        );
 
       dispatch(
-        updateProfile({
-          username: username.trim(),
-        })
+        updateProfile(updatedUser)
       );
 
       await saveAuthUser(updatedUser);
 
       Alert.alert(
         "Success",
-        "Profile updated successfully."
+        "Profile updated successfully.",
+        [
+
+          {
+            text: "OK",
+            onPress: () => navigation.goBack(),
+          },
+        ]
       );
 
-      fadeOutThen(() => navigation.goBack());
-    } catch (error) {
+    } catch (err) {
       Alert.alert(
-        "Error",
-        "Unable to update profile."
+        "Update Failed",
+        err.message
       );
     }
   };
