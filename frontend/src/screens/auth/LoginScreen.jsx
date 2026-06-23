@@ -125,6 +125,9 @@ export default function LoginScreen({
 
       const data = await login(email, password);
 
+      console.log("LOGIN RESPONSE:", data);
+
+
       await saveTokens(
         data.access,
         data.refresh

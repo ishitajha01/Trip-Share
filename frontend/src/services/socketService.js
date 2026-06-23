@@ -1,105 +1,74 @@
-// frontend/src/services/socketService.js
-// Intern 3 — WebSocket service for real-time location sharing
-// Connects to Django Channels backend at ws://host/ws/trip/<trip_id>/
+import { io } from 'socket.io-client';
 
-let ws = null;
-let currentTripId = null;
-let dispatch = null;
-let reconnectTimer = null;
-let reconnectAttempts = 0;
-const MAX_RECONNECT = 5;
+// src/services/socketService.js
 
-const WS_BASE = 'ws://10.0.2.2:8000/ws/trip';
+// 🛠️ Pulled directly from your local environment configuration
+const BASE_URL = process.env.EXPO_PUBLIC_BASE_URL;
 
-// ─── Connect ─────────────────────────────────────────────────────────────────
+// Dynamic URL configuration targeting your laptop's local server layout
+const SOCKET_URL = BASE_URL;
 
-export const connectSocket = (tripId, token, reduxDispatch) => {
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    console.log('[Socket] Already connected');
-    return;
+// HTTP REST API endpoint matching your server configuration
+export const API_URL = BASE_URL;
+
+let socket = null;
+
+export const connectSocket = (tripId, token) => {
+  // 🚨 CRITICAL DEFENSIVE GUARDRAIL
+  // Prevents eager tab mounting from spamming the network with uninitialized data
+  if (!tripId || tripId === 'undefined') {
+    console.warn('[Socket] Aborting connection: tripId is uninitialized or undefined.');
+    return null;
   }
 
-  currentTripId = tripId;
-  dispatch = reduxDispatch;
+  // If a valid socket connection already exists for this instance, reuse it
+  if (socket?.connected) return socket;
 
-  const url = `${WS_BASE}/${tripId}/`;
-  console.log('[Socket] Connecting to', url);
+  socket = io(SOCKET_URL, {
+    transports: ['websocket'],
+    auth: { token },
+    query: { tripId }, // Now guaranteed to be a valid identifier string
+    reconnectionAttempts: 5,
+    reconnectionDelay: 2000,
+    timeout: 5000,
+  });
 
-  ws = new WebSocket(url);
+  socket.on('connect', () => {
+    console.log('[Socket] Connected:', socket.id);
+  });
 
-  ws.onopen = () => {
-    console.log('[Socket] Connected to trip', tripId);
-    reconnectAttempts = 0;
-  };
+  socket.on('disconnect', (reason) => {
+    console.warn('[Socket] Disconnected:', reason);
+  });
 
-  ws.onmessage = (e) => {
-    try {
-      const data = JSON.parse(e.data);
-      console.log('[Socket] Received:', data);
+  socket.on('connect_error', (err) => {
+    // Expected during Stage 1 — backend not ready yet
+    console.warn('[Socket] Connection error (backend not ready):', err.message);
+  });
 
-      if (data.type === 'location_update' && dispatch) {
-        // Stage 5: dispatch to Redux memberLocations
-        dispatch({
-          type: 'location/updateMemberLocation',
-          payload: {
-            memberId: data.memberId,
-            latitude: data.latitude,
-            longitude: data.longitude,
-            accuracy: data.accuracy,
-          },
-        });
-      }
-    } catch (err) {
-      console.warn('[Socket] Failed to parse message:', err);
-    }
-  };
-
-  ws.onerror = (e) => {
-    console.warn('[Socket] Error:', e.message);
-  };
-
-  ws.onclose = (e) => {
-    console.warn('[Socket] Closed:', e.code, e.reason);
-    ws = null;
-    if (reconnectAttempts < MAX_RECONNECT) {
-      reconnectAttempts++;
-      console.log(`[Socket] Reconnecting... attempt ${reconnectAttempts}`);
-      reconnectTimer = setTimeout(() => {
-        connectSocket(currentTripId, token, dispatch);
-      }, 2000 * reconnectAttempts);
-    }
-  };
+  return socket;
 };
-
-// ─── Disconnect ───────────────────────────────────────────────────────────────
 
 export const disconnectSocket = () => {
   if (reconnectTimer) clearTimeout(reconnectTimer);
-  if (ws) {
-    ws.close();
-    ws = null;
+  if (socket) {
+    socket.disconnect();
+    socket = null;
     console.log('[Socket] Manually disconnected');
   }
 };
 
-// ─── Emit location update ─────────────────────────────────────────────────────
+// ─── Emit location update ────────────────────────────────────────────────────
 
 export const emitLocationUpdate = (tripId, coords) => {
-  if (!ws || ws.readyState !== WebSocket.OPEN) {
+  if (!socket?.connected) {
     console.warn('[Socket] Not connected — location update skipped');
     return;
   }
-  const payload = JSON.stringify({
-    type: 'location_update',
-    memberId: coords.memberId,
-    latitude: coords.latitude,
-    longitude: coords.longitude,
-    accuracy: coords.accuracy,
-  });
-  ws.send(payload);
+  socket.emit('location_update', { tripId, ...coords });
 };
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+// ─── Helpers ─────────────────────────────────────────────────────────────────
 
-export const isConnected = () => ws && ws.readyState === WebSocket.OPEN;
-export const getSocket = () => ws;
+export const isConnected = () => socket && socket.connected;
+export const getSocket = () => socket;
