@@ -4,17 +4,51 @@ Thumbs.db
 
 # Backend Environment Variables (Crucial for security)
 backend/.env
-.env
-.env.local
-
-# Python compiled bytecode
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
+.DS_Store
 
 # Python Virtual Environments
 venv/
 backend/media/
+
+# ─── Python ───────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# ─── Django ───────────────────────────────────────────
+*.log
+local_settings.py
+db.sqlite3
+
+# ─── Virtual Environment ──────────────────────────────
+venv/
+.venv/
 env/
+
+# ─── Environment Files ────────────────────────────────
+.env
+*.env
+
+# ─── Media Uploads ────────────────────────────────────
+backend/media/
+
+# ─── IDE Files ────────────────────────────────────────
+.idea/
+*.iml
+.vscode/
+
+# ─── OS Files ─────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ─── Expo / React Native ──────────────────────────────
+node_modules/
+.expo/
+dist/
+frontend/.expo/
+frontend/node_modules/
+frontend/android/
+frontend/.gradle/env/
 ENV/
