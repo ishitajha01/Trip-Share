@@ -1,7 +1,12 @@
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Backend Environment Variables (Crucial for security)
 backend/.env
 .DS_Store
 
-# Virtual environment
+# Python Virtual Environments
 venv/
 backend/media/
 
@@ -45,4 +50,5 @@ dist/
 frontend/.expo/
 frontend/node_modules/
 frontend/android/
-frontend/.gradle/
+frontend/.gradle/env/
+ENV/
