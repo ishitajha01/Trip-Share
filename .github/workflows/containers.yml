@@ -1,0 +1,28 @@
+name: Container verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/tripshare-location]
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - 'compose.yaml'
+      - '.github/workflows/containers.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose --profile mobile build api metro
+      - run: docker compose up -d db redis api
+      - name: Check API and trip creation
+        run: python scripts/container_smoke.py
+      - name: Stop containers
+        if: always()
+        run: docker compose down

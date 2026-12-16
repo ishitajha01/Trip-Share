@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
   push:
     branches: [codex/tripshare-location]
+    paths-ignore:
+      - '.github/workflows/containers.yml'
+      - 'scripts/container_smoke.py'
 
 permissions:
   contents: read
