@@ -1,20 +1,22 @@
 {
   "expo": {
-    "name": "frontend",
-    "slug": "frontend",
+    "name": "TripShare",
+    "slug": "tripshare",
+    "icon": "./assets/tripshare-icon.png",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": "frontend",
+    "scheme": "tripshare",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "bundleIdentifier": "com.tripshare.app"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE"
+        "foregroundImage": "./assets/tripshare-foreground.png",
+        "backgroundColor": "#142D50"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.mahiko.frontend"
+      "package": "com.tripshare.app"
     },
     "web": {
       "output": "static"

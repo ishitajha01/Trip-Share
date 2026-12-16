@@ -8,6 +8,20 @@ from rest_framework.test import APITestCase
 
 @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
 class AuthenticationTests(APITestCase):
+    def test_profile_counts_refresh_after_create_and_join(self):
+        user_model = get_user_model()
+        owner = user_model.objects.create_user(username='owner')
+        member = user_model.objects.create_user(username='member')
+        self.client.force_authenticate(owner)
+        self.assertEqual(self.client.get('/api/profile/me/').data['trips_created'], 0)
+        trip = self.client.post('/api/trips/', {'name': 'City trip'}, format='json')
+        self.assertEqual(trip.status_code, 201)
+        self.assertEqual(self.client.get('/api/profile/me/').data['trips_created'], 1)
+        self.client.force_authenticate(member)
+        self.assertEqual(self.client.post('/api/trips/join/', {'invite_code': trip.data['invite_code']}, format='json').status_code, 201)
+        profile = self.client.get('/api/profile/me/').data
+        self.assertEqual((profile['trips_created'], profile['trips_joined']), (0, 1))
+
     def test_account_settings_and_sensitive_changes(self):
         user = get_user_model().objects.create_user(
             username='settingsuser', email='before@example.com', password='River!Forest93')

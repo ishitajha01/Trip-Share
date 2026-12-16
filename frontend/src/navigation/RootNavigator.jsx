@@ -50,7 +50,7 @@ export default function RootNavigator() {
 
 
   return (
-    <NavigationContainer linking={{ prefixes: ['frontend://'], config: { screens: {
+    <NavigationContainer linking={{ prefixes: ['tripshare://'], config: { screens: {
       ResetPassword: 'reset-password', Trips: { screens: { JoinTrip: 'join' } },
     } } }}>
       {isAuthenticated ? (

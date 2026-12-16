@@ -1,4 +1,6 @@
-import React, { useRef, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import { Feather } from "@expo/vector-icons";
 import ScreenContainer from "../../components/layouts/ScreenContainer";
 import {
   Alert,
@@ -20,9 +22,9 @@ import { spacing } from "../../theme/spacing";
 import { typography } from "../../theme/typography";
 
 import { useSelector, useDispatch } from "react-redux";
-import { logout } from "../../store/authSlice";
-import { clearAuthUser } from "../../services/auth/authStorage";
-import { logoutUser } from "../../services/auth/authService";
+import { logout, updateProfile } from "../../store/authSlice";
+import { saveAuthUser } from "../../services/auth/authStorage";
+import { getProfile, logoutUser } from "../../services/auth/authService";
 import { SERVER_URL } from "../../services/auth/authService";
 
 // ─── Mock data ────────────────────────────────────────────────────────────────
@@ -58,7 +60,7 @@ function ProfileRow({ icon, label, value, showChevron = false, onPress, isLast =
     >
       {/* Left icon + label */}
       <View style={styles.rowLeft}>
-        <Text style={styles.rowIcon}>{icon}</Text>
+        <View style={styles.rowIcon}><Feather name={icon} size={19} color={colors.primary} /></View>
         <Text style={styles.rowLabel}>{label}</Text>
       </View>
 
@@ -136,13 +138,25 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
   const currentUser = useSelector(
     (state) => state.auth.user
   );
+  const [profileStatus, setProfileStatus] = useState('loading');
+  const [refreshKey, setRefreshKey] = useState(0);
+  const userId = currentUser?.id;
+
+  useFocusEffect(useCallback(() => {
+    if (!userId) return undefined;
+    let active = true;
+    setProfileStatus('loading');
+    getProfile().then((profile) => {
+      if (!active || profile.id !== userId) return;
+      dispatch(updateProfile(profile));
+      saveAuthUser(profile);
+      setProfileStatus('ready');
+    }).catch(() => { if (active) setProfileStatus('error'); });
+    return () => { active = false; };
+  }, [dispatch, userId, refreshKey]));
 
 
   // ── Handlers ──────────────────────────────────────────────────────────────
-
-  const handleBack = () => {
-    navigation.goBack();
-  };
 
   const handleLogout = () => {
     setShowLogoutOverlay(true);
@@ -166,7 +180,7 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
     // Falls back to resetting the navigation stack to Splash.
   };
   const handleEditProfile = () => {
-    if (currentUser?.isGuest) {
+    if (currentUser?.is_guest) {
       Alert.alert(
         "Guest Account",
         "Create an account to edit your profile, save preferences, and manage account settings.",
@@ -185,7 +199,7 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
   };
 
   const handleAccountSettings = () => {
-    if (currentUser?.isGuest) {
+    if (currentUser?.is_guest) {
       Alert.alert(
         "Account Required",
         "Create an account or sign in to access account settings."
@@ -217,14 +231,7 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
 
           {/* Nav buttons */}
           <View style={styles.headerNav}>
-            <Pressable
-              onPress={handleBack}
-              style={styles.iconBtn}
-              hitSlop={8}
-              accessibilityLabel="Go back"
-            >
-              <Text style={styles.iconBtnText}>←</Text>
-            </Pressable>
+            <Text style={styles.headerTitle}>Profile</Text>
 
             <Pressable
               onPress={handleEditProfile}
@@ -232,7 +239,7 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
               hitSlop={8}
               accessibilityLabel="Edit profile"
             >
-              <Text style={styles.iconBtnText}>✏</Text>
+              <Feather name="edit-2" size={20} color={colors.textInverse} />
             </Pressable>
           </View>
 
@@ -265,7 +272,7 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
               }
             </View>
             <Text style={styles.userName}>{currentUser?.username || "Guest"}</Text>
-            <Text style={styles.userEmail}>{currentUser?.email || "guest@example.com"}</Text>
+            <Text style={styles.userEmail}>{currentUser?.email || "Guest account"}</Text>
           </View>
         </View>
 
@@ -273,11 +280,12 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
         <View style={styles.card}>
 
           {/* Stats */}
-          <ProfileRow icon="🗂️" label="Trips Created" value={currentUser?.trips_created ?? 0} onPress={() => navigation.navigate('Trips')} />
-          <ProfileRow icon="👥" label="Trips Joined" value={currentUser?.trips_joined ?? 0} onPress={() => navigation.navigate('Trips')} />
-          <ProfileRow icon="⚙️" label="Account Settings" showChevron onPress={handleAccountSettings} />
-          <ProfileRow icon="❓" label="Help & Support" showChevron onPress={() => Alert.alert('Help & Support', 'Create a trip from Trips, share its invite code, then open the trip map.')} />
-          <ProfileRow icon="ℹ️" label="About Us" showChevron isLast onPress={() => Alert.alert('About TripShare', 'TripShare helps members plan trips and share location while the trip map is open.')} />
+          <ProfileRow icon="map" label="Trips Created" value={currentUser?.trips_created ?? '—'} onPress={() => navigation.navigate('Trips')} />
+          <ProfileRow icon="users" label="Trips Joined" value={currentUser?.trips_joined ?? '—'} onPress={() => navigation.navigate('Trips')} />
+          {profileStatus === 'error' && <Pressable onPress={() => setRefreshKey((key) => key + 1)}><Text style={styles.retry}>Could not refresh counts. Tap to retry.</Text></Pressable>}
+          <ProfileRow icon="settings" label="Account Settings" showChevron onPress={handleAccountSettings} />
+          <ProfileRow icon="help-circle" label="Help & Support" showChevron onPress={() => Alert.alert('Help & Support', 'Create a trip from Trips, share its invite code, then open the trip map.')} />
+          <ProfileRow icon="info" label="About Us" showChevron isLast onPress={() => Alert.alert('About TripShare', 'TripShare helps members plan trips and share location while the trip map is open.')} />
 
           {/* Logout */}
           <Pressable
@@ -330,6 +338,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
+  headerTitle: { color: '#FFFFFF', fontSize: 22, fontWeight: '700' },
   iconBtn: {
     width: 36,
     height: 36,
@@ -396,10 +405,14 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   rowIcon: {
-    fontSize: typography.sizes.lg,             // 18
-    width: 28,
-    textAlign: "center",
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: '#EAF2FF',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  retry: { color: colors.error, paddingVertical: 8 },
   rowLabel: {
     fontSize: typography.sizes.md,             // 16
     fontWeight: typography.weights.medium,     // "500"

@@ -16,6 +16,7 @@
 
 import React, { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
+import { Feather } from '@expo/vector-icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchTrips } from '../../store/tripSlice';
 import {
@@ -166,15 +167,15 @@ const TripRowCard = ({ item, navigation }) => {
         </View>
 
         {/* Location row */}
-        <View style={styles.metaRow}>
-          <Text style={styles.metaIcon}>📍</Text>
+        {item.location ? <View style={styles.metaRow}>
+          <Feather name="map-pin" size={15} color="#64748B" />
           <Text style={styles.metaText}>{item.location}</Text>
-        </View>
+        </View> : null}
 
         {/* Date row */}
         <View style={styles.metaRow}>
-          <Text style={styles.metaIcon}>📅</Text>
-          <Text style={styles.metaText}>{item.dateRange}</Text>
+          <Feather name="calendar" size={15} color="#64748B" />
+          <Text style={styles.metaText}>{item.dateRange || 'Dates not set'}</Text>
         </View>
 
         {/* Bottom row: avatar bubbles + live shortcut */}
@@ -259,7 +260,7 @@ export default function TripsScreen({ navigation }) {
                 activeOpacity={0.85}
                 onPress={() => navigation.navigate('CreateTrip')}
               >
-                <Text style={styles.addBtnText}>+</Text>
+                <Feather name="plus" size={24} color="#FFFFFF" />
               </TouchableOpacity>
             </View>
 
@@ -286,9 +287,7 @@ export default function TripsScreen({ navigation }) {
 
         ListEmptyComponent={
           <View style={styles.emptyState}>
-            <Text style={styles.emptyIcon}>
-              {activeTab === 'active' ? '🗺️' : '📁'}
-            </Text>
+            <Feather name={activeTab === 'active' ? 'map' : 'archive'} size={38} color="#2563EB" />
             <Text style={styles.emptyTitle}>
               {activeTab === 'active'
                 ? 'No active trips'
@@ -310,28 +309,12 @@ export default function TripsScreen({ navigation }) {
           </View>
         }
 
-        // Quick nav footer — dev convenience links; remove before production
         ListFooterComponent={
-          <View style={styles.quickNav}>
-            <Text style={styles.quickNavLabel}>QUICK NAV</Text>
-            {[
-              { label: '+ Join a Trip',      screen: 'JoinTrip'        },
-              { label: '📍 Members Location', screen: 'MembersLocation' },
-              { label: '✓ Trip Ended',       screen: 'TripEnded'       },
-            ].map(({ label, screen }, idx, arr) => (
-              <TouchableOpacity
-                key={screen}
-                style={[
-                  styles.quickNavRow,
-                  idx < arr.length - 1 && styles.quickNavRowBorder,
-                ]}
-                onPress={() => navigation.navigate(screen)}
-              >
-                <Text style={styles.quickNavRowText}>{label}</Text>
-                <Text style={styles.quickNavChevron}>›</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <TouchableOpacity style={styles.quickNavRow} onPress={() => navigation.navigate('JoinTrip')}>
+            <Feather name="key" size={20} color="#2563EB" />
+            <Text style={styles.quickNavRowText}>  Join with an invite code</Text>
+            <Feather name="chevron-right" size={20} color="#64748B" />
+          </TouchableOpacity>
         }
       />
     </SafeAreaView>

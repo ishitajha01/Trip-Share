@@ -65,15 +65,12 @@ import {
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard'; // ← Milestone 7: expo clipboard API
 import QRCode from 'react-native-qrcode-svg'; // ← Milestone 7: QR code generation
+import { Feather } from '@expo/vector-icons';
 
 // ── Milestone 3: Redux selector stub ─────────────────────────────────────────
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchTripDetails } from '../../store/tripSlice';
 import { endTripApi } from '../../api/tripApi';
-import {
-  MOCK_DETAIL_MEMBERS,
-  MOCK_TRIP_DETAILS,
-} from '../../fixtures/tripFixtures';
 
 // ── Avatar helpers ────────────────────────────────────────────────────────────
 const getInitials = (name = '') =>
@@ -248,13 +245,13 @@ export default function TripDetailScreen({ route, navigation }) {
   //   2. MOCK_TRIP_DETAILS.coverImageUri — fixture/remote URL fallback
   const heroImageSource = tripData.coverImageUri
     ? { uri: tripData.coverImageUri }
-    : { uri: MOCK_TRIP_DETAILS.coverImageUri };
+    : require('../../../assets/tripshare-banner.png');
 
   // ── Milestone 7: Invite code + URL resolution ─────────────────────────────
   // invite_code: read from live tripData first, fall back to fixture mock code.
   // inviteUrl: the full shareable web URL constructed from the resolved code.
-  const displayInviteCode = tripData.invite_code || 'ABCD1234';
-  const inviteUrl         = `frontend://join?inviteCode=${encodeURIComponent(displayInviteCode)}`;
+  const displayInviteCode = tripData.invite_code || tripData.inviteCode || '';
+  const inviteUrl = displayInviteCode ? `tripshare://join?inviteCode=${encodeURIComponent(displayInviteCode)}` : '';
 
   // ── Milestone 7: handleCopyLink ───────────────────────────────────────────
   // 1. Writes inviteUrl to the device native clipboard via expo-clipboard.
@@ -336,7 +333,7 @@ export default function TripDetailScreen({ route, navigation }) {
               style={styles.heroBackBtn}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <Text style={styles.heroBackChevron}>‹</Text>
+              <Feather name="arrow-left" size={22} color="#FFFFFF" />
             </TouchableOpacity>
 
             {/* Bottom-left metadata block */}
@@ -374,7 +371,7 @@ export default function TripDetailScreen({ route, navigation }) {
             <View style={styles.linkPill}>
               <Text style={styles.linkPillText} numberOfLines={1}>
                 {/* Deep link — matches tripshare://join?code=<INVITE_CODE> */}
-                tripshare://join?code={displayInviteCode}
+                {displayInviteCode || 'Invite code unavailable'}
               </Text>
               {/* Milestone 7: icon tap copies the full inviteUrl to clipboard */}
               <TouchableOpacity
@@ -392,9 +389,10 @@ export default function TripDetailScreen({ route, navigation }) {
               <TouchableOpacity
                 style={styles.actionBtnOutline}
                 activeOpacity={0.8}
+                disabled={!displayInviteCode}
                 onPress={handleCopyLink}
               >
-                <Text style={styles.actionBtnOutlineIcon}>⎘</Text>
+                <Feather name="copy" size={16} color="#2563EB" />
                 <Text style={styles.actionBtnOutlineText}>Copy Link</Text>
               </TouchableOpacity>
 
@@ -402,9 +400,10 @@ export default function TripDetailScreen({ route, navigation }) {
               <TouchableOpacity
                 style={styles.actionBtnFilled}
                 activeOpacity={0.85}
+                disabled={!displayInviteCode}
                 onPress={handleShareLink}
               >
-                <Text style={styles.actionBtnFilledIcon}>↗</Text>
+                <Feather name="share-2" size={16} color="#FFFFFF" />
                 <Text style={styles.actionBtnFilledText}>Share Link</Text>
               </TouchableOpacity>
 
@@ -449,7 +448,7 @@ export default function TripDetailScreen({ route, navigation }) {
         </View>
 
         {/* ── QR Invite Block ─────────────────────────────────────────────── */}
-        <View style={[styles.card, styles.qrCard]}>
+        {!!inviteUrl && <View style={[styles.card, styles.qrCard]}>
           <QRCode
             value={inviteUrl}
             size={180}
@@ -457,7 +456,7 @@ export default function TripDetailScreen({ route, navigation }) {
             backgroundColor="#FFFFFF"
           />
           <Text style={styles.qrSubtext}>Scan to join this trip</Text>
-        </View>
+        </View>}
 
         {/* ── Navigation Actions ──────────────────────────────────────────── */}
         <View style={styles.navActions}>
@@ -471,18 +470,9 @@ export default function TripDetailScreen({ route, navigation }) {
           <TouchableOpacity
             style={styles.navBtnFilled}
             activeOpacity={0.85}
-            onPress={() => navigation.navigate('MembersLocation', { tripId })}
-          >
-            <Text style={styles.navBtnFilledText}>View Members & Location</Text>
-          </TouchableOpacity>
-
-          {/* TODO: Confirm 'Map' screen name with I3 before implementation */}
-          <TouchableOpacity
-            style={styles.navBtnOutline}
-            activeOpacity={0.85}
               onPress={() => navigation.navigate('MembersLocation', { tripId })}
           >
-            <Text style={styles.navBtnOutlineText}>Open Live Map</Text>
+            <Text style={styles.navBtnFilledText}>Open Live Map</Text>
           </TouchableOpacity>
 
         </View>
