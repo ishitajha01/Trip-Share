@@ -2,6 +2,7 @@
 // Lightweight fetch-based API client for the Trip-Share mobile app.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL } from '../services/socketService';
+import { refreshSession } from '../services/auth/tokenRefresh';
 
 const DEFAULT_HEADERS = {
   Accept: 'application/json',
@@ -30,23 +31,24 @@ const request = async (method, path, body) => {
     // 🛠️ FIX: Look directly at the token slot instead of checking inside the user profile object
     const token = await AsyncStorage.getItem('@tripshare_access_token');
 
-    console.log("TOKEN FOUND:", token);
-    console.log("AUTH HEADER:", token ? `Bearer ${token}` : "NO TOKEN");
-
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
-    } else {
-      console.log("[client.js] Request going out unauthenticated. No access token found.");
     }
   } catch (error) {
     console.error('[API Client] Mobile local storage read exception:', error);
   }
 
-  const response = await fetch(buildUrl(path), {
+  const options = {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  };
+  let response = await fetch(buildUrl(path), options);
+  if (response.status === 401 && headers.Authorization) {
+    const token = await refreshSession();
+    headers.Authorization = `Bearer ${token}`;
+    response = await fetch(buildUrl(path), options);
+  }
 
   const data = await parseResponseBody(response);
 

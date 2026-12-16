@@ -11,9 +11,10 @@ import {
     clearAuthUser,
     saveTokens,
 } from "./authStorage";
+import { API_URL } from "../socketService";
+import { refreshSession } from './tokenRefresh';
 
-
-export const SERVER_URL = "http://192.168.0.185:8000"; // replace with your server's IP address and port
+export const SERVER_URL = API_URL;
 const API_BASE_URL = `${SERVER_URL}/api`;
 
 export const login = async (email, password) => {
@@ -47,7 +48,7 @@ export const getProfile = async () => {
 
     const accessToken = await getAccessToken();
 
-    const response = await fetch(
+    let response = await fetch(
         `${API_BASE_URL}/profile/me/`,
         {
             method: "GET",
@@ -57,6 +58,13 @@ export const getProfile = async () => {
             },
         }
     );
+
+    if (response.status === 401) {
+        const token = await refreshSession();
+        response = await fetch(`${API_BASE_URL}/profile/me/`, {
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        });
+    }
 
     const data = await response.json();
 
@@ -107,12 +115,6 @@ export const register = async (
     password,
     confirmPassword
 ) => {
-    console.log({
-        username,
-        email,
-        password,
-        confirmPassword,
-    });
     const response = await fetch(
         `${API_BASE_URL}/auth/register/`,
         {
@@ -131,7 +133,6 @@ export const register = async (
 
     const data = await response.json();
 
-    console.log("REGISTER RESPONSE:", data);
 
     if (!response.ok) {
         throw new Error(
@@ -141,6 +142,20 @@ export const register = async (
 
     return data;
 };
+
+async function passwordRequest(path, body) {
+    const response = await fetch(`${API_BASE_URL}/auth/${path}/`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || data.message || JSON.stringify(data));
+    return data;
+}
+
+export const requestPasswordReset = (email) => passwordRequest('forgot-password', { email });
+export const resetPassword = (token, newPassword, confirmPassword) => passwordRequest('reset-password', {
+    token, new_password: newPassword, confirm_password: confirmPassword,
+});
 
 export const guestLogin = async () => {
     const response = await fetch(

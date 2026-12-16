@@ -20,6 +20,7 @@
       "output": "static"
     },
     "plugins": [
+      "./scripts/with-emulator-network",
       "expo-router",
       "expo-image",
       "@maplibre/maplibre-react-native",
@@ -32,11 +33,7 @@
       "reactCompiler": true
     },
     "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "56c8a69b-97a3-4c40-9908-bf33e3aaecd8"
-      }
-    },
-    "owner": "mahiko"
+      "router": {}
+    }
   }
 }

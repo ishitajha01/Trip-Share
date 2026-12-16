@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Alert } from 'react-native';
+import { requestPasswordReset } from '../../services/auth/authService';
 import {
   Animated,
   KeyboardAvoidingView,
@@ -122,12 +124,10 @@ export default function ForgotPasswordScreen({ navigation }) {
 
     setLoading(true);
     try {
-      // TODO: real API call goes here
-      await new Promise((resolve) => setTimeout(resolve, 1000)); // mock delay
-
-      fadeOutThen(() => {
-        navigation.navigate("ResetPassword", { email: email.trim() });
-      });
+      await requestPasswordReset(email.trim());
+      Alert.alert('Check your email', 'If an account exists, a reset link has been sent.', [
+        { text: 'OK', onPress: () => navigation.navigate('Login') },
+      ]);
     } catch (err) {
       setError(err.message ?? "Something went wrong. Please try again.");
     } finally {

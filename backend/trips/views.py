@@ -52,14 +52,15 @@
 #     update_queryset override. Flagged below as a TODO since the prompt
 #     scope was queryset visibility + create + join, not write permissions.
 
+from django.db import transaction
 from django.db.models import Q
 from rest_framework import viewsets, status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, SAFE_METHODS
 from rest_framework.response import Response
 from rest_framework.decorators import action
 
 from .models import Trip, TripMember
-from .serializers import TripSerializer
+from .serializers import TripSerializer, TripDetailSerializer
 
 
 class TripViewSet(viewsets.ModelViewSet):
@@ -80,6 +81,15 @@ class TripViewSet(viewsets.ModelViewSet):
 
     serializer_class = TripSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_serializer_class(self):
+        return TripDetailSerializer if self.action == 'retrieve' else TripSerializer
+
+    def check_object_permissions(self, request, obj):
+        super().check_object_permissions(request, obj)
+        if request.method not in SAFE_METHODS and obj.owner_id != request.user.pk:
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied('Only the trip owner can change this trip.')
 
     # ── Data isolation ───────────────────────────────────────────────────────
     def get_queryset(self):
@@ -104,6 +114,7 @@ class TripViewSet(viewsets.ModelViewSet):
         )
 
     # ── Automatic membership assignment on create ───────────────────────────
+    @transaction.atomic
     def perform_create(self, serializer):
         """
         Called by CreateModelMixin after validation, before the response is

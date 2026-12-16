@@ -18,6 +18,14 @@ Authorization header:  Authorization: Bearer <access_token>
 """
 
 import uuid
+from django.conf import settings
+from django.contrib.auth.tokens import default_token_generator
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
+from urllib.parse import urlencode
 
 from django.contrib.auth import get_user_model
 from rest_framework import status
@@ -238,11 +246,13 @@ class ForgotPasswordView(APIView):
 
         email = serializer.validated_data["email"]
 
-        # Future:
-        # user = User.objects.filter(email__iexact=email).first()
-        # if user:
-        #     generate token
-        #     send email
+        user = User.objects.filter(email__iexact=email, is_active=True, is_guest=False).first()
+        if user and user.has_usable_password():
+            uid = urlsafe_base64_encode(force_bytes(user.pk))
+            token = f'{uid}.{default_token_generator.make_token(user)}'
+            link = f'{settings.PASSWORD_RESET_LINK_BASE}?{urlencode({"token": token})}'
+            send_mail('Reset your TripShare password', f'Open this link to reset your password: {link}',
+                      settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=False)
 
         return Response(
             {"message": "Password reset link sent"},
@@ -276,11 +286,19 @@ class ResetPasswordView(APIView):
         serializer = ResetPasswordSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        # Future:
-        # token = serializer.validated_data["token"]
-        # user = resolve_user_from_token(token)
-        # user.set_password(serializer.validated_data["new_password"])
-        # user.save()
+        try:
+            uid, token = serializer.validated_data['token'].split('.', 1)
+            user = User.objects.get(pk=force_str(urlsafe_base64_decode(uid)), is_active=True, is_guest=False)
+            if not default_token_generator.check_token(user, token):
+                raise ValueError('Invalid token')
+        except (ValueError, TypeError, OverflowError, UnicodeDecodeError, User.DoesNotExist):
+            return Response({'detail': 'Invalid or expired reset link.'}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            validate_password(serializer.validated_data['new_password'], user)
+        except ValidationError as exc:
+            return Response({'new_password': exc.messages}, status=status.HTTP_400_BAD_REQUEST)
+        user.set_password(serializer.validated_data['new_password'])
+        user.save(update_fields=['password'])
 
         return Response(
             {"message": "Password reset successful"},

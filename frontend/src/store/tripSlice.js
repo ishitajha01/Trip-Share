@@ -162,6 +162,7 @@ export const joinTrip = createAsyncThunk(
  * logic lives in one place and stays consistent.
  */
 const normalizeTrip = (payload) => ({
+  ...payload,
   id:          payload.id,
   name:        payload.name,
   description: payload.description,
@@ -170,6 +171,11 @@ const normalizeTrip = (payload) => ({
   isPrivate:   payload.is_private ?? payload.isPrivate,     // snake_case API  → camelCase Redux
   inviteCode:  payload.invite_code ?? payload.inviteCode,   // snake_case API  → camelCase Redux
   status:      payload.status || 'active',
+  isActive:    payload.status === 'active',
+  memberCount: payload.member_count ?? payload.memberCount ?? 0,
+  memberAvatars: payload.memberAvatars ?? [],
+  dateRange: payload.dateRange ?? [payload.start_date, payload.end_date].filter(Boolean).join(' – '),
+  location: payload.location ?? '',
   members:     payload.trip_members || payload.members || [],
 });
 
@@ -262,7 +268,7 @@ const tripSlice = createSlice({
       .addCase(fetchTrips.fulfilled, (state, action) => {
         state.loading = false;
         // API returns an array directly; guard against a malformed envelope
-        state.trips = Array.isArray(action.payload) ? action.payload : [];
+        state.trips = Array.isArray(action.payload) ? action.payload.map(normalizeTrip) : [];
       })
       .addCase(fetchTrips.rejected, (state, action) => {
         state.loading = false;
@@ -333,7 +339,7 @@ const tripSlice = createSlice({
         // fetchTripDetails returns the full detail shape (including nested
         // trip_members). Store it as-is so TripDetailScreen can access
         // the raw nested structure; dual-read guards handle field name parity.
-        state.currentTrip = action.payload;
+        state.currentTrip = action.payload?.id ? normalizeTrip(action.payload) : null;
       })
       .addCase(fetchTripDetails.rejected, (state, action) => {
         state.loading = false;

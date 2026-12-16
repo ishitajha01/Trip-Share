@@ -1,6 +1,6 @@
-from django.urls import re_path
-from . import consumers
+from django.urls import path
+from .consumers import LocationConsumer
 
 websocket_urlpatterns = [
-    re_path(r'ws/trip/(?P<trip_id>[^/]+)/$', consumers.LocationConsumer.as_asgi()),
+    path('ws/trip/<uuid:trip_id>/', LocationConsumer.as_asgi()),
 ]

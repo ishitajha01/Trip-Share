@@ -1,0 +1,11 @@
+.venv
+venv
+__pycache__
+*.pyc
+*.sqlite3
+*.log
+.env
+.env.*
+**/local_settings.py
+media
+.git

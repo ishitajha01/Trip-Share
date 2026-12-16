@@ -180,14 +180,14 @@ class ProfileSerializer(serializers.ModelSerializer):
         TODO: Replace with real query once the Trip model exists.
         e.g. return obj.trips_created.count()
         """
-        return 0
+        return obj.owned_trips.count()
 
     def get_trips_joined(self, obj) -> int:
         """
         TODO: Replace with real query once the Trip model exists.
         e.g. return obj.trips_joined.count()
         """
-        return 0
+        return obj.trip_memberships.exclude(role='owner').count()
 
 
 # ---------------------------------------------------------------------------

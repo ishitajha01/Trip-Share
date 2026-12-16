@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { resetPassword } from '../../services/auth/authService';
 import {
   Animated,
   KeyboardAvoidingView,
@@ -79,7 +80,7 @@ function AuthInput({
  * API call can include the email / token context when ready.
  */
 export default function ResetPasswordScreen({ navigation, route }) {
-  const { email } = route.params ?? {};
+  const { token } = route.params ?? {};
 
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -131,8 +132,8 @@ export default function ResetPasswordScreen({ navigation, route }) {
 
     setLoading(true);
     try {
-      // TODO: real API call goes here
-      await new Promise((resolve) => setTimeout(resolve, 1000)); // mock delay
+      if (!token) throw new Error('Open the reset link from your email first.');
+      await resetPassword(token, newPassword, confirmPassword);
 
       fadeOutThen(() => {
         navigation.navigate("PasswordResetSuccess");

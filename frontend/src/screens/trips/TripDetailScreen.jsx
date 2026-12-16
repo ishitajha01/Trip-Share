@@ -67,7 +67,8 @@ import * as Clipboard from 'expo-clipboard'; // ← Milestone 7: expo clipboard 
 import QRCode from 'react-native-qrcode-svg'; // ← Milestone 7: QR code generation
 
 // ── Milestone 3: Redux selector stub ─────────────────────────────────────────
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchTripDetails } from '../../store/tripSlice';
 import {
   MOCK_DETAIL_MEMBERS,
   MOCK_TRIP_DETAILS,
@@ -192,6 +193,7 @@ const MemberRow = ({ member, isFirst }) => (
 
 // ── Main Screen ───────────────────────────────────────────────────────────────
 export default function TripDetailScreen({ route, navigation }) {
+  const dispatch = useDispatch();
 
   // ── Milestone 2: Route parameter extraction ───────────────────────────────
   const { tripId, passedTripData } = route.params || {};
@@ -201,8 +203,9 @@ export default function TripDetailScreen({ route, navigation }) {
   //   [ ] Remove '|| MOCK_TRIP_DETAILS' once fetchTripDetails populates store
   //   [ ] Remove '|| MOCK_DETAIL_MEMBERS' once trip_members is in Redux slice
   //   [ ] Remove fixture imports at top of file
-  const currentTrip = useSelector((state) => state.trips.currentTrip) || MOCK_TRIP_DETAILS;
-  const tripMembers = useSelector((state) => state.trips.currentTrip?.trip_members) || MOCK_DETAIL_MEMBERS;
+  const selectedTrip = useSelector((state) => state.trips.currentTrip);
+  const currentTrip = selectedTrip?.id === tripId ? selectedTrip : { name: 'Loading trip' };
+  const tripMembers = currentTrip.members || [];
 
   // ── Milestone 5: Robust param resolution ─────────────────────────────────
   // Problem: CreateTripScreen sends the payload as flat keys on route.params
@@ -221,9 +224,7 @@ export default function TripDetailScreen({ route, navigation }) {
   // Shape C: navigation.navigate('TripDetail', { tripId: '123' })
   //   → neither has name → falls back to currentTrip / fixture ✓
   const incomingData = passedTripData || route.params;
-  const tripData     = (incomingData && incomingData.name)
-    ? incomingData
-    : currentTrip;
+  const tripData = currentTrip.id ? currentTrip : (incomingData?.name ? incomingData : currentTrip);
 
   // ── Derived display values ────────────────────────────────────────────────
   // All JSX reads from these — handles key name differences between
@@ -237,7 +238,7 @@ export default function TripDetailScreen({ route, navigation }) {
   // but no isActive. A freshly created trip is always active, so default true.
   const displayIsActive = tripData.isActive ?? (tripData.status === 'active') ?? true;
 
-  const displayMemberCount = tripData.memberCount ?? tripMembers.length;
+  const displayMemberCount = tripData.member_count ?? tripData.memberCount ?? tripMembers.length;
 
   // ── Milestone 6: Cover image source resolution ────────────────────────────
   // Priority:
@@ -251,7 +252,7 @@ export default function TripDetailScreen({ route, navigation }) {
   // invite_code: read from live tripData first, fall back to fixture mock code.
   // inviteUrl: the full shareable web URL constructed from the resolved code.
   const displayInviteCode = tripData.invite_code || 'ABCD1234';
-  const inviteUrl         = `tripshare://join?code=${displayInviteCode}`;
+  const inviteUrl         = `frontend://join?inviteCode=${encodeURIComponent(displayInviteCode)}`;
 
   // ── Milestone 7: handleCopyLink ───────────────────────────────────────────
   // 1. Writes inviteUrl to the device native clipboard via expo-clipboard.
@@ -274,10 +275,10 @@ export default function TripDetailScreen({ route, navigation }) {
   // ── Milestone 2: Fetch trigger stub ──────────────────────────────────────
   useEffect(() => {
     if (!tripId) return;
-    // TODO (Next Phase): dispatch(fetchTripDetails(tripId));
+    dispatch(fetchTripDetails(tripId));
     // return () => dispatch(clearCurrentTrip());
     console.log('[TripDetailScreen] tripId from route.params:', tripId);
-  }, [tripId]);
+  }, [dispatch, tripId]);
 
   // ── Milestone 5: Resolution debug log ────────────────────────────────────
   // Logs which data source won so param handshake issues are instantly visible.
@@ -460,7 +461,7 @@ export default function TripDetailScreen({ route, navigation }) {
           <TouchableOpacity
             style={styles.navBtnOutline}
             activeOpacity={0.85}
-            onPress={() => navigation.navigate('Map', { tripId })}
+              onPress={() => navigation.navigate('MembersLocation', { tripId })}
           >
             <Text style={styles.navBtnOutlineText}>Open Live Map</Text>
           </TouchableOpacity>

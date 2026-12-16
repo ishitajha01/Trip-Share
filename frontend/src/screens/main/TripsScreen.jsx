@@ -14,7 +14,10 @@
 //   [ ] Add RefreshControl for pull-to-refresh
 //   [ ] Read loading + error from Redux for spinner / error banner
 
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchTrips } from '../../store/tripSlice';
 import {
   View,
   Text,
@@ -225,10 +228,12 @@ const TabBtn = ({ label, active, onPress }) => (
 
 // ── TripsScreen ───────────────────────────────────────────────────────────────
 export default function TripsScreen({ navigation }) {
+  const dispatch = useDispatch();
+  const allTrips = useSelector((state) => state.trips.trips);
+  useFocusEffect(useCallback(() => { dispatch(fetchTrips()); }, [dispatch]));
   const [activeTab, setActiveTab] = useState('active');
 
   // TODO: Replace with useSelector(state => state.trips.trips)
-  const allTrips    = MOCK_ALL_TRIPS;
   const activeTrips = allTrips.filter((t) => t.isActive);
   const pastTrips   = allTrips.filter((t) => !t.isActive);
   const displayTrips = activeTab === 'active' ? activeTrips : pastTrips;
