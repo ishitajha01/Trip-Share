@@ -13,7 +13,7 @@ module.exports = (config) => {
     await fs.promises.mkdir(dir, { recursive: true });
     await fs.promises.writeFile(path.join(dir, 'tripshare_emulator_network.xml'),
       '<network-security-config><base-config cleartextTrafficPermitted="false"/>' +
-      '<domain-config cleartextTrafficPermitted="true"><domain>10.0.2.2</domain></domain-config></network-security-config>');
+      '<domain-config cleartextTrafficPermitted="true"><domain includeSubdomains="false">10.0.2.2</domain></domain-config></network-security-config>');
     return mod;
   }]);
 };
