@@ -1,527 +1,80 @@
-import React, { useEffect, useRef, useState } from "react";
-import {
-  Animated,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  View,
-  Alert,
-} from "react-native";
+import React, { useEffect, useState } from 'react';
+import { Alert, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { useDispatch } from 'react-redux';
+import client from '../../api/client';
+import { clearAuthUser, clearTokens, saveAuthUser } from '../../services/auth/authStorage';
+import { logout, updateProfile } from '../../store/authSlice';
 
-import ScreenContainer from "../../components/layouts/ScreenContainer";
-import { colors } from "../../theme/colors";
-import { radius } from "../../theme/radius";
-import { shadows } from "../../theme/shadows";
-import { spacing } from "../../theme/spacing";
-import { typography } from "../../theme/typography";
+const preferences = [
+  ['trip_invitations', 'Trip invitations'], ['trip_updates', 'Trip updates'],
+  ['location_alerts', 'Location sharing alerts'], ['push_notifications', 'Push notifications'],
+  ['email_notifications', 'Email notifications'], ['public_profile', 'Public profile'],
+  ['location_sharing', 'Allow location sharing'],
+];
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-
-const FADE_DURATION = 300;
-
-// ─── Sub-components ──────────────────────────────────────────────────────────
-
-/**
- * Section wrapper — white card with title, matching ProfileScreen's card style.
- */
-function SectionCard({ title, children }) {
-  return (
-    <View style={styles.sectionCard}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      <View style={styles.sectionBody}>{children}</View>
-    </View>
-  );
-}
-
-/**
- * Tappable chevron row — mirrors ProfileRow in ProfileScreen exactly.
- * Accepts an optional `destructive` flag to render the label in red.
- */
-function ChevronRow({ icon, label, onPress, isLast = false, destructive = false }) {
-  const [pressed, setPressed] = useState(false);
-
-  return (
-    <Pressable
-      onPress={onPress}
-      onPressIn={() => setPressed(true)}
-      onPressOut={() => setPressed(false)}
-      style={[
-        styles.row,
-        pressed && styles.rowPressed,
-        !isLast && styles.rowBorder,
-      ]}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-    >
-      <View style={styles.rowLeft}>
-        <Text style={styles.rowIcon}>{icon}</Text>
-        <Text style={[styles.rowLabel, destructive && styles.rowLabelDestructive]}>
-          {label}
-        </Text>
-      </View>
-      <Text style={[styles.chevron, destructive && styles.chevronDestructive]}>›</Text>
-    </Pressable>
-  );
-}
-
-/**
- * Toggle row — used for all notification and privacy preference items.
- * Stores its own state; wired to parent via onToggle for future API calls.
- */
-function ToggleRow({ icon, label, value, onToggle, isLast = false }) {
-  return (
-    <View style={[styles.row, !isLast && styles.rowBorder]}>
-      <View style={styles.rowLeft}>
-        <Text style={styles.rowIcon}>{icon}</Text>
-        <Text style={styles.rowLabel}>{label}</Text>
-      </View>
-      <Switch
-        value={value}
-        onValueChange={onToggle}
-        trackColor={{ false: colors.border, true: colors.primary }}
-        thumbColor={Platform.OS === "android" ? colors.surface : undefined}
-        ios_backgroundColor={colors.border}
-      />
-    </View>
-  );
-}
-
-/**
- * Confirmation modal — used for the Delete Account flow.
- * Intentionally generic so it can be reused for other destructive actions later.
- */
-function ConfirmModal({ visible, title, message, confirmLabel, onCancel, onConfirm }) {
-  return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      onRequestClose={onCancel}
-    >
-      <View style={styles.modalBackdrop}>
-        <View style={styles.modalCard}>
-
-          <Text style={styles.modalTitle}>{title}</Text>
-          <Text style={styles.modalMessage}>{message}</Text>
-
-          <View style={styles.modalActions}>
-            <Pressable
-              onPress={onCancel}
-              style={({ pressed }) => [
-                styles.modalBtn,
-                styles.modalBtnCancel,
-                pressed && styles.modalBtnPressed,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel="Cancel"
-            >
-              <Text style={styles.modalBtnCancelText}>Cancel</Text>
-            </Pressable>
-
-            <Pressable
-              onPress={onConfirm}
-              style={({ pressed }) => [
-                styles.modalBtn,
-                styles.modalBtnDelete,
-                pressed && styles.modalBtnPressed,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel={confirmLabel}
-            >
-              <Text style={styles.modalBtnDeleteText}>{confirmLabel}</Text>
-            </Pressable>
-          </View>
-
-        </View>
-      </View>
-    </Modal>
-  );
-}
-
-// ─── Screen ──────────────────────────────────────────────────────────────────
-
-/**
- * AccountSettingsScreen
- *
- * Sections:
- *   1. Security        — Change Password (live), Change Email (stub), Delete Account (stub)
- *   2. Notifications   — Five toggle preferences (local state only)
- *   3. Privacy         — Two toggle preferences (local state only)
- *
- * Only "Change Password" navigates to a real screen.
- * All other items are clearly marked as future features with TODO comments.
- */
 export default function AccountSettingsScreen({ navigation }) {
-
-  // ── Notification preferences (local state only) ──────────────────────────
-  // TODO: Persist to backend via PATCH /api/profile/notifications/
-  //       and seed initial values from GET /api/profile/me/ on mount.
-  const [notifTripInvitations, setNotifTripInvitations] = useState(true);
-  const [notifTripUpdates, setNotifTripUpdates] = useState(true);
-  const [notifLocationAlerts, setNotifLocationAlerts] = useState(true);
-  const [notifPushNotifications, setNotifPushNotifications] = useState(true);
-  const [notifEmailNotifications, setNotifEmailNotifications] = useState(true);
-
-  // ── Privacy preferences (local state only) ────────────────────────────────
-  // TODO: Persist to backend via PATCH /api/profile/privacy/
-  //       and seed initial values from GET /api/profile/me/ on mount.
-  const [privacyProfileVisible, setPrivacyProfileVisible] = useState(true);
-  const [privacyLocationSharing, setPrivacyLocationSharing] = useState(true);
-
-  // ── Delete account modal ──────────────────────────────────────────────────
-  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
-
-  // ── Fade animation — same pattern as ForgotPasswordScreen ────────────────
-
-
-  // ── Handlers ──────────────────────────────────────────────────────────────
-
-  const handleBack = () => navigation.goBack();
-
-  // Change Password — live navigation to real screen
-  const handleChangePassword = () => {
-    navigation.navigate("ChangePassword");
-
+  const dispatch = useDispatch();
+  const [values, setValues] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [dialog, setDialog] = useState(null);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  useEffect(() => {
+    client.get('/api/profile/settings/').then(({ data }) => setValues(data))
+      .catch((error) => Alert.alert('Could not load settings', error.message));
+  }, []);
+  const toggle = async (key, value) => {
+    setBusy(true);
+    try { setValues((await client.patch('/api/profile/settings/', { [key]: value })).data); }
+    catch (error) { Alert.alert('Could not save setting', error.message); }
+    finally { setBusy(false); }
   };
-
-  // Change Email — stub
-  // TODO: Navigate to ChangeEmailScreen once the backend endpoint
-  //       POST /api/profile/change-email/ (OTP flow) is implemented.
-  const handleChangeEmail = () => {
-    Alert.alert("Coming Soon", "Email change will be available in a future release.");
+  const close = () => { setDialog(null); setEmail(''); setPassword(''); };
+  const submit = async () => {
+    if (!password || (dialog === 'email' && !email.trim())) return;
+    setBusy(true);
+    try {
+      if (dialog === 'email') {
+        const { data } = await client.post('/api/profile/change-email/', { email: email.trim(), password });
+        dispatch(updateProfile(data));
+        await saveAuthUser(data);
+        Alert.alert('Email updated', 'Use your new email to sign in.');
+      } else {
+        await client.post('/api/profile/delete-account/', { password });
+        await clearTokens();
+        await clearAuthUser();
+        dispatch(logout());
+      }
+      close();
+    } catch (error) { Alert.alert('Could not complete request', error.message); }
+    finally { setBusy(false); }
   };
-
-  // Delete Account — opens confirmation modal
-  const handleDeleteAccountPress = () => setDeleteModalVisible(true);
-  const handleDeleteModalCancel = () => setDeleteModalVisible(false);
-
-  // Delete Account — confirm tap (stub)
-  // TODO: Call DELETE /api/profile/me/ then dispatch logout() and
-  //       clear local auth storage on success.
-  const handleDeleteModalConfirm = () => {
-    setDeleteModalVisible(false);
-    Alert.alert(
-      "Feature Coming Soon",
-      "Account deletion will be available in a future release.",
-    );
-  };
-
-  // ── Render ────────────────────────────────────────────────────────────────
-
-  return (
-    <ScreenContainer>
-      <View style={styles.animatedRoot}>
-        <ScrollView
-          contentContainerStyle={styles.scroll}
-          showsVerticalScrollIndicator={false}
-        >
-
-          {/* ── Page header ── */}
-          <View style={styles.pageHeader}>
-            <Pressable
-              onPress={handleBack}
-              style={styles.backBtn}
-              hitSlop={8}
-              accessibilityLabel="Go back"
-            >
-              <Text style={styles.backBtnText}>← Back</Text>
-            </Pressable>
-
-            <View style={styles.titleBlock}>
-              <Text style={styles.pageTitle}>Account Settings</Text>
-              <Text style={styles.pageSubtitle}>
-                Manage your security, notifications, and privacy.
-              </Text>
-            </View>
-          </View>
-
-          {/* ──────────────────────────────────────────────────────────────── */}
-          {/* SECTION 1 — Security                                            */}
-          {/* ──────────────────────────────────────────────────────────────── */}
-          <SectionCard title="Security">
-
-            {/* Change Password — LIVE feature */}
-            <ChevronRow
-              icon="🔑"
-              label="Change Password"
-              onPress={handleChangePassword}
-            />
-
-            {/* Change Email — stub */}
-            <ChevronRow
-              icon="✉️"
-              label="Change Email"
-              onPress={handleChangeEmail}
-            />
-
-            {/* Delete Account — destructive stub */}
-            <ChevronRow
-              icon="🗑️"
-              label="Delete Account"
-              onPress={handleDeleteAccountPress}
-              isLast
-              destructive
-            />
-
-          </SectionCard>
-
-          {/* ──────────────────────────────────────────────────────────────── */}
-          {/* SECTION 2 — Notifications                                       */}
-          {/* ──────────────────────────────────────────────────────────────── */}
-          <SectionCard title="Notifications">
-
-            {/* TODO: All toggles below should call PATCH /api/profile/notifications/
-                      on change once the backend endpoint is available. */}
-            <ToggleRow
-              icon="✈️"
-              label="Trip Invitations"
-              value={notifTripInvitations}
-              onToggle={setNotifTripInvitations}
-            />
-            <ToggleRow
-              icon="🔔"
-              label="Trip Updates"
-              value={notifTripUpdates}
-              onToggle={setNotifTripUpdates}
-            />
-            <ToggleRow
-              icon="📍"
-              label="Location Sharing Alerts"
-              value={notifLocationAlerts}
-              onToggle={setNotifLocationAlerts}
-            />
-            <ToggleRow
-              icon="📱"
-              label="Push Notifications"
-              value={notifPushNotifications}
-              onToggle={setNotifPushNotifications}
-            />
-            <ToggleRow
-              icon="📧"
-              label="Email Notifications"
-              value={notifEmailNotifications}
-              onToggle={setNotifEmailNotifications}
-              isLast
-            />
-
-          </SectionCard>
-
-          {/* ──────────────────────────────────────────────────────────────── */}
-          {/* SECTION 3 — Privacy                                             */}
-          {/* ──────────────────────────────────────────────────────────────── */}
-          <SectionCard title="Privacy">
-
-            {/* TODO: All toggles below should call PATCH /api/profile/privacy/
-                      on change once the backend endpoint is available. */}
-            <ToggleRow
-              icon="👤"
-              label="Public Profile"
-              value={privacyProfileVisible}
-              onToggle={setPrivacyProfileVisible}
-            />
-            <ToggleRow
-              icon="🗺️"
-              label="Location Sharing"
-              value={privacyLocationSharing}
-              onToggle={setPrivacyLocationSharing}
-              isLast
-            />
-
-          </SectionCard>
-
-        </ScrollView>
-      </View>
-
-      {/* ── Delete account confirmation modal ── */}
-      <ConfirmModal
-        visible={deleteModalVisible}
-        title="Delete Account?"
-        message="This action cannot be undone. Are you sure you want to delete your account?"
-        confirmLabel="Delete"
-        onCancel={handleDeleteModalCancel}
-        onConfirm={handleDeleteModalConfirm}
-      />
-
-    </ScreenContainer>
-  );
+  return <ScrollView contentContainerStyle={styles.page}>
+    <Text style={styles.title}>Account settings</Text>
+    <Pressable style={styles.row} onPress={() => navigation.navigate('ChangePassword')}><Text>Change password</Text></Pressable>
+    <Pressable style={styles.row} onPress={() => setDialog('email')}><Text>Change email</Text></Pressable>
+    <Pressable style={styles.row} onPress={() => setDialog('delete')}><Text style={styles.danger}>Delete account</Text></Pressable>
+    <Text style={styles.heading}>Preferences</Text>
+    {preferences.map(([key, label]) => <View key={key} style={styles.row}>
+      <Text>{label}</Text><Switch value={values?.[key] ?? false} disabled={!values || busy} onValueChange={(value) => toggle(key, value)} />
+    </View>)}
+    <Modal visible={Boolean(dialog)} transparent animationType="fade" onRequestClose={close}>
+      <View style={styles.backdrop}><View style={styles.card}>
+        <Text style={styles.heading}>{dialog === 'email' ? 'Change email' : 'Delete account'}</Text>
+        {dialog === 'delete' && <Text>Deleting your account also deletes trips you own. This cannot be undone.</Text>}
+        {dialog === 'email' && <TextInput style={styles.input} placeholder="New email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />}
+        <TextInput style={styles.input} placeholder="Current password" value={password} onChangeText={setPassword} secureTextEntry />
+        <Pressable style={styles.action} disabled={busy} onPress={submit}><Text style={styles.actionText}>Confirm</Text></Pressable>
+        <Pressable onPress={close}><Text>Cancel</Text></Pressable>
+      </View></View>
+    </Modal>
+  </ScrollView>;
 }
-
-// ─── Styles ──────────────────────────────────────────────────────────────────
-
 const styles = StyleSheet.create({
-
-  // ── Root ──────────────────────────────────────────────────────────────────
-  animatedRoot: {
-    flex: 1,
-  },
-  scroll: {
-    flexGrow: 1,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xxxl,
-  },
-
-  // ── Page header ───────────────────────────────────────────────────────────
-  pageHeader: {
-    marginBottom: spacing.xxl,
-  },
-  backBtn: {
-    alignSelf: "flex-start",
-    marginBottom: spacing.lg,
-  },
-  backBtnText: {
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.medium,
-    color: colors.primary,
-  },
-  titleBlock: {
-    gap: spacing.xs,
-  },
-  pageTitle: {
-    fontSize: typography.sizes.xxxl,
-    fontWeight: typography.weights.bold,
-    color: colors.textPrimary,
-    letterSpacing: -0.4,
-  },
-  pageSubtitle: {
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.regular,
-    color: colors.textSecondary,
-    lineHeight: typography.sizes.md * 1.5,
-  },
-
-  // ── Section card ──────────────────────────────────────────────────────────
-  sectionCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xs,
-    marginBottom: spacing.xl,
-    ...shadows.md,
-  },
-  sectionTitle: {
-    fontSize: typography.sizes.xs ?? 12,
-    fontWeight: typography.weights.semibold,
-    color: colors.textMuted,
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
-    marginBottom: spacing.xs,
-    paddingTop: spacing.xs,
-  },
-  sectionBody: {
-    // Children render directly; border logic lives on each row
-  },
-
-  // ── Shared row shell ──────────────────────────────────────────────────────
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: spacing.lg,
-  },
-  rowPressed: {
-    opacity: 0.55,
-  },
-  rowBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  rowLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    flex: 1,
-  },
-  rowIcon: {
-    fontSize: typography.sizes.lg,
-    width: 28,
-    textAlign: "center",
-  },
-  rowLabel: {
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.medium,
-    color: colors.textPrimary,
-  },
-  rowLabelDestructive: {
-    color: colors.error ?? "#EF4444",
-  },
-
-  // Chevron
-  chevron: {
-    fontSize: typography.sizes.xl,
-    color: colors.textMuted,
-    lineHeight: typography.sizes.xl * 1.2,
-  },
-  chevronDestructive: {
-    color: colors.error ?? "#EF4444",
-  },
-
-  // ── Delete account modal ──────────────────────────────────────────────────
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.55)",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: spacing.xl,
-  },
-  modalCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    paddingVertical: spacing.xxl,
-    paddingHorizontal: spacing.xl,
-    width: "100%",
-    ...shadows.lg,
-  },
-  modalTitle: {
-    fontSize: typography.sizes.xl,
-    fontWeight: typography.weights.bold,
-    color: colors.textPrimary,
-    textAlign: "center",
-    marginBottom: spacing.sm,
-  },
-  modalMessage: {
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.regular,
-    color: colors.textSecondary,
-    textAlign: "center",
-    lineHeight: typography.sizes.md * 1.55,
-    marginBottom: spacing.xxl,
-  },
-  modalActions: {
-    flexDirection: "row",
-    gap: spacing.md,
-  },
-  modalBtn: {
-    flex: 1,
-    paddingVertical: spacing.md,
-    borderRadius: radius.lg,
-    alignItems: "center",
-  },
-  modalBtnPressed: {
-    opacity: 0.65,
-  },
-  modalBtnCancel: {
-    backgroundColor: colors.background ?? "#F5F5F5",
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  modalBtnCancelText: {
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.semibold,
-    color: colors.textSecondary,
-  },
-  modalBtnDelete: {
-    backgroundColor: colors.error ?? "#EF4444",
-  },
-  modalBtnDeleteText: {
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.semibold,
-    color: "#FFFFFF",
-  },
+  page: { padding: 20, backgroundColor: 'white', flexGrow: 1 }, title: { fontSize: 26, fontWeight: '700', marginBottom: 12 },
+  heading: { fontSize: 18, fontWeight: '700', marginVertical: 12 },
+  row: { minHeight: 52, borderBottomWidth: 1, borderColor: '#e2e8f0', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  danger: { color: '#b91c1c' }, backdrop: { flex: 1, backgroundColor: '#0008', justifyContent: 'center', padding: 24 },
+  card: { backgroundColor: 'white', padding: 20, borderRadius: 12, gap: 12 }, input: { borderWidth: 1, borderColor: '#cbd5e1', borderRadius: 8, padding: 12 },
+  action: { backgroundColor: '#2563eb', padding: 12, borderRadius: 8, alignItems: 'center' }, actionText: { color: 'white', fontWeight: '700' },
 });

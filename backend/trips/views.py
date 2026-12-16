@@ -54,6 +54,8 @@
 
 from django.db import transaction
 from django.db.models import Q
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
 from rest_framework import viewsets, status
 from rest_framework.permissions import IsAuthenticated, SAFE_METHODS
 from rest_framework.response import Response
@@ -90,6 +92,15 @@ class TripViewSet(viewsets.ModelViewSet):
         if request.method not in SAFE_METHODS and obj.owner_id != request.user.pk:
             from rest_framework.exceptions import PermissionDenied
             raise PermissionDenied('Only the trip owner can change this trip.')
+
+    @action(detail=True, methods=['post'])
+    def end(self, request, pk=None):
+        trip = self.get_object()
+        if trip.status != 'ended':
+            trip.status = 'ended'
+            trip.save(update_fields=['status', 'updated_at'])
+            async_to_sync(get_channel_layer().group_send)(f'trip_{trip.pk}', {'type': 'trip_ended'})
+        return Response(self.get_serializer(trip).data)
 
     # ── Data isolation ───────────────────────────────────────────────────────
     def get_queryset(self):

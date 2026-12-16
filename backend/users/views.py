@@ -29,6 +29,7 @@ from urllib.parse import urlencode
 
 from django.contrib.auth import get_user_model
 from rest_framework import status
+from rest_framework import serializers
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -47,6 +48,58 @@ from .serializers import (
 )
 
 User = get_user_model()
+
+PREFERENCE_DEFAULTS = {
+    'trip_invitations': True, 'trip_updates': True, 'location_alerts': True,
+    'push_notifications': True, 'email_notifications': True,
+    'public_profile': True, 'location_sharing': True,
+}
+
+
+class AccountSettingsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response({**PREFERENCE_DEFAULTS, **request.user.preferences})
+
+    def patch(self, request):
+        serializer = serializers.DictField(child=serializers.BooleanField())
+        values = serializer.run_validation(request.data)
+        if set(values) - set(PREFERENCE_DEFAULTS):
+            return Response({'detail': 'Unknown preference.'}, status=status.HTTP_400_BAD_REQUEST)
+        request.user.preferences = {**request.user.preferences, **values}
+        request.user.save(update_fields=['preferences'])
+        return self.get(request)
+
+
+class ChangeEmailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        class Input(serializers.Serializer):
+            email = serializers.EmailField()
+            password = serializers.CharField(write_only=True, trim_whitespace=False)
+        serializer = Input(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if not request.user.check_password(serializer.validated_data['password']):
+            return Response({'detail': 'Incorrect password.'}, status=status.HTTP_400_BAD_REQUEST)
+        email = serializer.validated_data['email'].strip().lower()
+        if User.objects.filter(email__iexact=email).exclude(pk=request.user.pk).exists():
+            return Response({'detail': 'Email is already in use.'}, status=status.HTTP_400_BAD_REQUEST)
+        request.user.email = email
+        request.user.save(update_fields=['email'])
+        return Response(ProfileSerializer(request.user).data)
+
+
+class DeleteAccountView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        password = request.data.get('password')
+        if not isinstance(password, str) or not request.user.check_password(password):
+            return Response({'detail': 'Incorrect password.'}, status=status.HTTP_400_BAD_REQUEST)
+        request.user.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 # ---------------------------------------------------------------------------

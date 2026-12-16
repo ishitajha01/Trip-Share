@@ -23,6 +23,12 @@ def authorized_member(token, trip_id):
         return None
 
 
+@database_sync_to_async
+def sharing_allowed(user_id):
+    preferences = get_user_model().objects.filter(pk=user_id, is_active=True).values_list('preferences', flat=True).first()
+    return preferences is not None and preferences.get('location_sharing', True)
+
+
 class LocationConsumer(AsyncJsonWebsocketConsumer):
     """Authenticate before joining a trip room. Coordinates are never stored."""
 
@@ -77,6 +83,12 @@ class LocationConsumer(AsyncJsonWebsocketConsumer):
             return
 
         if event == 'location_update':
+            if not await sharing_allowed(self.user_id):
+                if self.sharing:
+                    self.sharing = False
+                    await self.channel_layer.group_send(self.group_name, {'type': 'stop_sharing', 'user_id': self.user_id})
+                await self.send_json({'type': 'sharing_disabled'})
+                return
             lat, lon = content.get('latitude'), content.get('longitude')
             if (type(lat) not in (int, float) or type(lon) not in (int, float)
                     or not math.isfinite(lat) or not math.isfinite(lon)
@@ -113,3 +125,7 @@ class LocationConsumer(AsyncJsonWebsocketConsumer):
 
     async def stop_sharing(self, event):
         await self.send_json({'type': 'sharing_stopped', 'userId': event['user_id']})
+
+    async def trip_ended(self, event):
+        await self.send_json({'type': 'trip_ended'})
+        await self.close(code=4403)

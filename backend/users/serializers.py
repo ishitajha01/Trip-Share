@@ -170,6 +170,7 @@ class ProfileSerializer(serializers.ModelSerializer):
             "is_guest",
             "trips_created",
             "trips_joined",
+            "preferences",
         )
         read_only_fields = fields  # This serializer is strictly read-only.
 

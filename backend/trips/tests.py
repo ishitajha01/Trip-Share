@@ -22,3 +22,8 @@ class TripTests(APITestCase):
         self.assertEqual(self.client.post('/api/trips/join/', {'invite_code': trip.invite_code}, format='json').status_code, 200)
         self.assertEqual(len(self.client.get(f'/api/trips/{trip.pk}/').data['trip_members']), 2)
         self.assertEqual(self.client.patch(f'/api/trips/{trip.pk}/', {'name': 'Changed'}, format='json').status_code, 403)
+        self.assertEqual(self.client.post(f'/api/trips/{trip.pk}/end/').status_code, 403)
+        self.client.force_authenticate(self.owner)
+        self.assertEqual(self.client.post(f'/api/trips/{trip.pk}/end/').status_code, 200)
+        trip.refresh_from_db()
+        self.assertEqual(trip.status, 'ended')

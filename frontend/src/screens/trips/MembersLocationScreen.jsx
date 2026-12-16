@@ -42,15 +42,35 @@ export default function MembersLocationScreen({ route, navigation }) {
     setError('');
     dispatch(fetchTripDetails(tripId)).unwrap().then((data) => {
       if (active.current) setTrip(data);
-    }).catch(() => { if (active.current) setError('Could not load this trip.'); });
-    getAccessToken().then((token) => {
+      if (data.status === 'ended') {
+        if (active.current) setConnection('Trip ended');
+        return null;
+      }
+      return getAccessToken();
+    }).then((token) => {
       if (!active.current) return;
-      if (!token) { setConnection('Sign in again to share location.'); return; }
+      if (!token) return;
       socket.current = createTripSocket(tripId, token, (event) => {
         if (!active.current) return;
         if (event.type === 'ready') setConnection('Connected');
         if (event.type === 'disconnected') { setConnection('Reconnecting'); setLocations({}); setOnline({}); }
         if (event.type === 'unauthorized') setConnection('Access denied. Sign in again or join the trip.');
+        if (event.type === 'sharing_disabled') {
+          subscription.current?.remove();
+          subscription.current = null;
+          lastLocation.current = null;
+          setSharing(false);
+          setLocations((old) => { const next = { ...old }; delete next[userId]; return next; });
+          setError('Location sharing is disabled in account settings.');
+        }
+        if (event.type === 'trip_ended') {
+          subscription.current?.remove();
+          subscription.current = null;
+          lastLocation.current = null;
+          setSharing(false);
+          setLocations({});
+          setConnection('Trip ended');
+        }
         if (event.type === 'request_location' && lastLocation.current) {
           socket.current?.send({ type: 'location_update', ...lastLocation.current });
         }
@@ -69,7 +89,7 @@ export default function MembersLocationScreen({ route, navigation }) {
           setLocations((old) => { const next = { ...old }; delete next[event.userId]; return next; });
         }
       });
-    }).catch(() => { if (active.current) setConnection('Could not read your session.'); });
+    }).catch(() => { if (active.current) { setError('Could not load this trip.'); setConnection('Unavailable'); } });
     return () => {
       active.current = false;
       subscription.current?.remove();
@@ -80,7 +100,7 @@ export default function MembersLocationScreen({ route, navigation }) {
       setSharing(false);
       setBusy(false);
     };
-  }, [dispatch, tripId]));
+  }, [dispatch, tripId, userId]));
 
   const toggleSharing = async () => {
     if (sharing) {

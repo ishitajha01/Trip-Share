@@ -42,3 +42,8 @@ export const joinTripApi = async (inviteCode) => {
   const response = await client.post('/api/trips/join/', { invite_code: inviteCode });
   return response.data;
 };
+
+export const endTripApi = async (id) => {
+  const response = await client.post(`/api/trips/${id}/end/`);
+  return response.data;
+};

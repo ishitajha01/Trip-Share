@@ -4,6 +4,9 @@ from .views import (
     ProfileView,
     ChangePasswordView,
     AvatarUploadView,
+    AccountSettingsView,
+    ChangeEmailView,
+    DeleteAccountView,
 )
 
 urlpatterns = [
@@ -16,4 +19,7 @@ urlpatterns = [
     "avatar/",
     AvatarUploadView.as_view(),
 ),
+    path('settings/', AccountSettingsView.as_view()),
+    path('change-email/', ChangeEmailView.as_view()),
+    path('delete-account/', DeleteAccountView.as_view()),
 ]

@@ -69,6 +69,7 @@ import QRCode from 'react-native-qrcode-svg'; // ← Milestone 7: QR code genera
 // ── Milestone 3: Redux selector stub ─────────────────────────────────────────
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchTripDetails } from '../../store/tripSlice';
+import { endTripApi } from '../../api/tripApi';
 import {
   MOCK_DETAIL_MEMBERS,
   MOCK_TRIP_DETAILS,
@@ -194,6 +195,7 @@ const MemberRow = ({ member, isFirst }) => (
 // ── Main Screen ───────────────────────────────────────────────────────────────
 export default function TripDetailScreen({ route, navigation }) {
   const dispatch = useDispatch();
+  const username = useSelector((state) => state.auth.user?.username);
 
   // ── Milestone 2: Route parameter extraction ───────────────────────────────
   const { tripId, passedTripData } = route.params || {};
@@ -271,6 +273,17 @@ export default function TripDetailScreen({ route, navigation }) {
       url:     inviteUrl,
     });
   };
+
+  const handleEndTrip = () => Alert.alert('End trip?', 'Location sharing will stop for all members.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'End trip', style: 'destructive', onPress: async () => {
+      try {
+        await endTripApi(tripId);
+        await dispatch(fetchTripDetails(tripId));
+        navigation.replace('TripEnded', { tripId });
+      } catch (error) { Alert.alert('Could not end trip', error.message); }
+    } },
+  ]);
 
   // ── Milestone 2: Fetch trigger stub ──────────────────────────────────────
   useEffect(() => {
@@ -448,6 +461,12 @@ export default function TripDetailScreen({ route, navigation }) {
 
         {/* ── Navigation Actions ──────────────────────────────────────────── */}
         <View style={styles.navActions}>
+
+          {currentTrip.owner_username === username && currentTrip.status === 'active' && (
+            <TouchableOpacity style={styles.navBtnOutline} onPress={handleEndTrip}>
+              <Text style={styles.navBtnOutlineText}>End trip</Text>
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             style={styles.navBtnFilled}

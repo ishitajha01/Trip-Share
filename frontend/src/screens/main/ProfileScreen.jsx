@@ -273,39 +273,11 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
         <View style={styles.card}>
 
           {/* Stats */}
-          <ProfileRow
-            icon="🗂️"
-            label="Trips Created"
-            value={currentUser?.tripsCreated ?? 0}
-            onPress={() => {/* TODO */ }}
-          />
-          <ProfileRow
-            icon="👥"
-            label="Trips Joined"
-            value={currentUser?.tripsJoined ?? 0}
-            onPress={() => {/* TODO */ }}
-          />
-
-          {/* Navigation rows */}
-          <ProfileRow
-            icon="⚙️"
-            label="Account Settings"
-            showChevron
-            onPress={handleAccountSettings}
-          />
-          <ProfileRow
-            icon="❓"
-            label="Help & Support"
-            showChevron
-            onPress={() => {/* TODO */ }}
-          />
-          <ProfileRow
-            icon="ℹ️"
-            label="About Us"
-            showChevron
-            onPress={() => {/* TODO */ }}
-            isLast
-          />
+          <ProfileRow icon="🗂️" label="Trips Created" value={currentUser?.trips_created ?? 0} onPress={() => navigation.navigate('Trips')} />
+          <ProfileRow icon="👥" label="Trips Joined" value={currentUser?.trips_joined ?? 0} onPress={() => navigation.navigate('Trips')} />
+          <ProfileRow icon="⚙️" label="Account Settings" showChevron onPress={handleAccountSettings} />
+          <ProfileRow icon="❓" label="Help & Support" showChevron onPress={() => Alert.alert('Help & Support', 'Create a trip from Trips, share its invite code, then open the trip map.')} />
+          <ProfileRow icon="ℹ️" label="About Us" showChevron isLast onPress={() => Alert.alert('About TripShare', 'TripShare helps members plan trips and share location while the trip map is open.')} />
 
           {/* Logout */}
           <Pressable

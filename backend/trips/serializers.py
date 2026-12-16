@@ -192,6 +192,13 @@ class TripSerializer(serializers.ModelSerializer):
         # related_name='members'. .count() issues a single COUNT(*) query.
         return obj.members.count()
 
+    def validate(self, attrs):
+        start = attrs.get('start_date', getattr(self.instance, 'start_date', None))
+        end = attrs.get('end_date', getattr(self.instance, 'end_date', None))
+        if start and end and end < start:
+            raise serializers.ValidationError({'end_date': 'End date must be on or after the start date.'})
+        return attrs
+
     def create(self, validated_data):
         # owner is injected from request.user in the viewset's perform_create()
         # or directly here via self.context['request'].user.
